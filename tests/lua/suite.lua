@@ -36,4 +36,6 @@ return {
   "test_mudlet_io",
   "test_colors_popup",
   "test_updater",
+  "test_transport",
+  "test_app",
 }

@@ -376,6 +376,7 @@ local function installGlobals()
     return lbl
   end
 
+  _G.gmcp = nil
   _G.Geyser = Geyser
   _G.deleteLabel = function(name)
     local lbl = state.geyserLabels[name]
@@ -385,6 +386,10 @@ local function installGlobals()
 
   _G.yajl = _G.yajl or {}
   _G.yajl.to_value = function(str) return _G.json_to_value(str) end
+end
+
+function M.setHome(h)
+  state.home = tostring(h)
 end
 
 function M.setBufferLine(text)
