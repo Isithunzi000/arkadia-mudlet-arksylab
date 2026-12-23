@@ -5,12 +5,20 @@ local GOOD_ZIP = h.hexToBin("504b0304140000000800e72e985dc999ea0b250000002500000
 local OTHER_ZIP = h.hexToBin("504b0304140000000800e72e985dc999ea0b25000000250000000a000000636f6e6669672e6c7561cb2d484cce4e4c4f55b055504a2cca4e4cc94c8ccf2d4dc9492d8907728b2b73129394b800504b0304140000000800e72e985de1529f893100000040000000100000006f746865725f706c7567696e2e786d6cb3f12d4dc9492d09484cce4e4c4f55284b2d2acecccfb35532d433303054b2b3094e2eca2c8049ebdbd9e8a3a8b7e30200504b01021403140000000800e72e985dc999ea0b25000000250000000a0000000000000000000000800100000000636f6e6669672e6c7561504b01021403140000000800e72e985de1529f89310000004000000010000000000000000000000080014d0000006f746865725f706c7567696e2e786d6c504b0506000000000200020076000000ac0000000000")
 
 local counter = 0
+local function tmpBase()
+  local base = os.getenv("TMPDIR") or os.getenv("TEMP") or os.getenv("TMP") or "/tmp"
+  return (base:gsub("\\", "/")):gsub("/+$", "")
+end
+
 local function makeTempDir()
-  counter = counter + 1
   local native = h.nativeModule()
-  local dir = "/tmp/arksylab_updater_ut_" .. tostring(os.time()) .. "_" .. tostring(counter)
-  native.mkdir(dir)
-  return dir
+  local base = tmpBase()
+  for _ = 1, 100 do
+    counter = counter + 1
+    local dir = base .. "/arksylab_updater_ut_" .. tostring(os.time()) .. "_" .. tostring(counter)
+    if native.mkdir(dir) == true then return dir end
+  end
+  error("could not create updater test temp directory under " .. base)
 end
 
 local function writeBytes(path, data)
