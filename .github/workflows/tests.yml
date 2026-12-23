@@ -1,0 +1,31 @@
+name: Tests
+
+on:
+  push:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Node 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "24"
+
+      - name: Commit message check
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: node scripts/check_commit_msg.mjs --env
+
+      - name: Repository hygiene
+        run: python3 scripts/check_hygiene.py
+
+      - name: Node unit tests
+        run: node --test tests/node/*.test.mjs
+
+      - name: Python unit tests
+        run: python3 -m unittest discover -s tests/python -p 'test_*.py' -v

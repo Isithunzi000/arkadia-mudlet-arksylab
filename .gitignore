@@ -1,0 +1,12 @@
+vendor_cache/
+build/
+dist/
+__pycache__/
+*.pyc
+*.o
+*.obj
+*.lib
+*.exp
+*.so
+*.dll
+*.dylib
