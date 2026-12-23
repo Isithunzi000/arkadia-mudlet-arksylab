@@ -142,10 +142,14 @@ return {
     eq(e1, "manifest missing")
 
     -- Corrupt binary: copy manifest but truncate library bytes in isolated dir.
-    local realDir = testRoot() .. "/build/native/" .. native_loader.detectPlatform(nil, false)
-    local manText = io.open(realDir .. "/manifest.lua", "rb"):read("*a")
+    local realDir = testRoot() .. "/build/native/" .. native_loader.detectPlatform(nil)
+    local mf = assert(io.open(realDir .. "/manifest.lua", "rb"))
+    local manText = mf:read("*a")
+    mf:close()
     local man = safedata.loadDataText(manText)
-    local binBytes = io.open(realDir .. "/" .. man.file, "rb"):read("*a")
+    local bf = assert(io.open(realDir .. "/" .. man.file, "rb"))
+    local binBytes = bf:read("*a")
+    bf:close()
 
     local tmpBase = stub.state.home .. "/tampered"
     makeDir(m, tmpBase)
