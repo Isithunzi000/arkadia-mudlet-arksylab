@@ -27,9 +27,8 @@ i szyfrem ChaCha20-Poly1305) i podmienia odebrane linie szyfru na czytelny tekst
 
 ## Instalacja
 
-1. Pobierz z GitHub Releases plik `arkadia_mudlet_arksylab.mpackage` (stała nazwa bez numeru wersji).
-   Docelowy adres katalogu wydań: `https://github.com/Isithunzi000/arkadia-mudlet-arksylab/releases`
-   (pierwsze wydanie `v1.0.0` pojawi się po etapie weryfikacji na Mudlet 5.0.1).
+1. Pobierz z GitHub Releases plik `arkadia_mudlet_arksylab.mpackage` (stała nazwa bez numeru wersji) z wydania
+   `ArkSylab v1.0.0`: `https://github.com/Isithunzi000/arkadia-mudlet-arksylab/releases/tag/v1.0.0`.
 2. W Mudlet otwórz **Package Manager** i załaduj plik `.mpackage`.
 3. Po załadowaniu wtyczka rejestruje jeden tymczasowy trigger wiersza oraz tymczasowe aliasy `as`, `ash` i `/arksylab`.
    Są to elementy tymczasowe Mudleta: nie są zapisywane do pliku XML profilu i są usuwane przy przeładowaniu,

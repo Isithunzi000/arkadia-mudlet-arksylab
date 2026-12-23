@@ -12,3 +12,4 @@ Pierwsze wydanie portu ArkSylab dla klienta Mudlet:
 - trwałe ustawienia i klucz pochodny per postać w katalogu profilu Mudlet, z zabezpieczeniem przed nadpisaniem danych przed poznaniem `id` postaci;
 - okno kolorów Geyser (24 próbki, dwie linie podglądu, tryb otwarty/hasło, bez suwaka alfa) i komendy hex;
 - aktualizator ze statycznego `latest.json` z GitHub Releases (powiadomienie na starcie, instalacja tylko na komendę `/arksylab aktualizuj`).
+- rejestracja triggera i aliasów jako elementów tymczasowych Mudleta — bez zapisu w XML profilu i bez duplikatów po odinstalowaniu lub restarcie profilu (zweryfikowane testami natywnymi na oficjalnym Mudlecie 5.0.1).
