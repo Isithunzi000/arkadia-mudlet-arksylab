@@ -20,6 +20,7 @@ SCRYPT_DRIVER = (
     "local fin = io.open(inPath, 'rb')\n"
     "local fout = io.open(outPath, 'wb')\n"
     "for line in fin:lines() do\n"
+    "  line = line:gsub('\\r$', '')\n"
     "  local ph, sh, n, r, p, dk = line:match('^(%x*)|(%x*)|(%d+)|(%d+)|(%d+)|(%d+)$')\n"
     "  assert(ph ~= nil, 'bad line format')\n"
     "  local pass = (ph:gsub('%x%x', function(cc) return string.char(tonumber(cc, 16)) end))\n"
@@ -35,6 +36,7 @@ SHA_DRIVER = (
     "local sha = require('arksylab.sha256')\n"
     "local fin = io.open(inPath, 'rb')\n"
     "for line in fin:lines() do\n"
+    "  line = line:gsub('\\r$', '')\n"
     "  local f = assert(io.open(line, 'rb'))\n"
     "  print(sha.hashHex(f:read('*a')))\n"
     "  f:close()\n"
@@ -91,6 +93,7 @@ class NativeParityTests(unittest.TestCase):
                     for pw, salt, n, r, p, dk in cases
                 ) + "\n",
                 encoding="ascii",
+                newline="\n",
             )
             d_p.write_text(SCRYPT_DRIVER, encoding="ascii")
             proc = subprocess.run(
@@ -118,7 +121,7 @@ class NativeParityTests(unittest.TestCase):
                 paths.append(str(fp).replace("\\", "/"))
                 expected.append(hashlib.sha256(data).hexdigest())
             in_p = Path(tmp) / "paths.txt"
-            in_p.write_text("\n".join(paths) + "\n", encoding="ascii")
+            in_p.write_text("\n".join(paths) + "\n", encoding="ascii", newline="\n")
             d_p = Path(tmp) / "sha.lua"
             d_p.write_text(SHA_DRIVER, encoding="ascii")
             proc = subprocess.run(
@@ -168,6 +171,35 @@ class NativeParityTests(unittest.TestCase):
             self.assertTrue(link_cmds, "final link command producing lua.exe missing")
             for c in link_cmds:
                 self.assertNotIn("-DLUA_BUILD_AS_DLL", c)
+
+    def test_drivers_accept_crlf_line_endings_on_all_platforms(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d_p = Path(tmp) / "crlf_scrypt.lua"
+            d_p.write_bytes(SCRYPT_DRIVER.encode("ascii"))
+            in_p = Path(tmp) / "in_crlf.txt"
+            out_p = Path(tmp) / "out_crlf.txt"
+            # Explicit CRLF bytes independent of host OS newline translation.
+            in_p.write_bytes(b"70617373|73616c74|16|1|1|16\r\n")
+            proc = subprocess.run(
+                [self.lua_bin, str(d_p), str(ROOT), str(in_p), str(out_p)],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            got = out_p.read_text(encoding="ascii").strip()
+            self.assertEqual(got, hashlib.scrypt(b"pass", salt=b"salt", n=16, r=1, p=1, dklen=16).hex())
+
+            sha_d = Path(tmp) / "crlf_sha.lua"
+            sha_d.write_bytes(SHA_DRIVER.encode("ascii"))
+            blob = Path(tmp) / "blob.bin"
+            blob.write_bytes(b"abc")
+            sha_in = Path(tmp) / "sha_in.txt"
+            sha_in.write_bytes((str(blob).replace("\\", "/") + "\r\n").encode("ascii"))
+            proc2 = subprocess.run(
+                [self.lua_bin, str(sha_d), str(ROOT), str(sha_in)],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(proc2.returncode, 0, proc2.stdout + proc2.stderr)
+            self.assertEqual(proc2.stdout.strip(), hashlib.sha256(b"abc").hexdigest())
 
 
 if __name__ == "__main__":
