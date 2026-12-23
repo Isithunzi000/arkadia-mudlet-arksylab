@@ -35,4 +35,5 @@ return {
   "test_adapter_runtime",
   "test_mudlet_io",
   "test_colors_popup",
+  "test_updater",
 }
