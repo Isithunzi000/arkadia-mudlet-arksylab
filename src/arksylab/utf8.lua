@@ -8,9 +8,7 @@ local concat = table.concat
 local FFFD = char(0xEF, 0xBF, 0xBD)
 
 local function encodeCp(cp)
-  if cp <= 0x7F then
-    return char(cp)
-  elseif cp <= 0x7FF then
+  if cp <= 0x7FF then
     return char(0xC0 + math.floor(cp / 64), 0x80 + (cp % 64))
   elseif cp <= 0xFFFF then
     return char(0xE0 + math.floor(cp / 4096), 0x80 + (math.floor(cp / 64) % 64), 0x80 + (cp % 64))

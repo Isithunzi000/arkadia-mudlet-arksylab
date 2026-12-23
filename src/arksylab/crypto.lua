@@ -123,15 +123,6 @@ function M.poly1305(msg, key)
       poly[i] = v % 65536
       carry = floor(v / 65536)
     end
-    if carry > 0 then
-      poly[1] = poly[1] + carry * 81920
-      carry = 0
-      for i = 1, 9 do
-        local v = poly[i] + carry
-        poly[i] = v % 65536
-        carry = floor(v / 65536)
-      end
-    end
     h = { poly[1], poly[2], poly[3], poly[4], poly[5], poly[6], poly[7], poly[8], poly[9] }
     local ge = true
     for i = 9, 1, -1 do

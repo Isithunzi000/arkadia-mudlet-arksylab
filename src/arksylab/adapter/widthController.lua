@@ -54,10 +54,6 @@ function M.createWidthController(deps)
   local applyEvent
 
   local function syncTimers()
-    if destroyed then
-      clearTimers()
-      return
-    end
     if state.pendingRead then
       if readTimer == nil then
         readTimer = clock.setTimeout(function()

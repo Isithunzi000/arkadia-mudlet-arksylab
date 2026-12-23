@@ -4,12 +4,6 @@
 
 local M = {}
 
-local function copyList(list)
-  local out = {}
-  for i = 1, #list do out[i] = list[i] end
-  return out
-end
-
 function M.createObjectsStore(opts)
   opts = opts or {}
   local haveNums = false

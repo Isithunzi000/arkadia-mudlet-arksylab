@@ -60,6 +60,13 @@ jobs:
           LUA_BIN: ${{ runner.temp }}/lua515/bin/lua
         run: python3 scripts/run_lua_tests.py
 
+      - name: Enforce 100% executable-line Lua coverage
+        env:
+          LUA_BIN: ${{ runner.temp }}/lua515/bin/lua
+          LUAC_BIN: ${{ runner.temp }}/lua-src/lua-5.1.5/src/luac
+          LUA_INCLUDE_DIR: ${{ runner.temp }}/lua-src/lua-5.1.5/src
+        run: python3 scripts/measure_coverage.py --min 100
+
       - name: Generate package XML
         run: python3 scripts/build_xml.py
 

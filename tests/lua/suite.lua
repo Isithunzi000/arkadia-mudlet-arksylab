@@ -38,4 +38,5 @@ return {
   "test_updater",
   "test_transport",
   "test_app",
+  "test_coverage_gaps",
 }
