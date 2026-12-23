@@ -8,4 +8,7 @@ return {
   "test_kdf_manager",
   "test_store_keyring",
   "test_json_helper",
+  "test_syllables",
+  "test_crypto",
+  "test_frame",
 }

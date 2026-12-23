@@ -50,6 +50,11 @@ jobs:
       - name: Build native KDF helper
         run: python3 scripts/build_native.py
 
+      - name: Cross-language Node vs Lua core tests
+        env:
+          LUA_BIN: ${{ runner.temp }}/lua515/bin/lua
+        run: node --test tests/node_cross/*.test.mjs
+
       - name: Lua unit tests (PUC Lua 5.1.5)
         env:
           LUA_BIN: ${{ runner.temp }}/lua515/bin/lua

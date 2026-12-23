@@ -171,4 +171,14 @@ function M.deriveKeyNative(passphrase)
   return key
 end
 
+function M.nativeModule()
+  if nativeMod == nil then
+    local nl = require("arksylab.native_loader")
+    local m, err = nl.load({ baseDir = M.testRoot() .. "/build/native" })
+    assert(m ~= nil, "native module required: " .. tostring(err))
+    nativeMod = m
+  end
+  return nativeMod
+end
+
 return M

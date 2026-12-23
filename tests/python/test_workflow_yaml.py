@@ -53,6 +53,17 @@ class WorkflowYamlTests(unittest.TestCase):
         self.assertIn("scripts/build_native.py", test_runs)
         self.assertIn("scripts/run_lua_tests.py", test_runs)
 
+    def test_cross_language_step_runs_after_lua_and_native_build_with_lua_bin(self):
+        yml = (ROOT / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
+        doc = yaml.safe_load(yml)
+        steps = doc["jobs"]["test"]["steps"]
+        idx_cross = next(i for i, s in enumerate(steps) if "tests/node_cross/*.test.mjs" in str(s.get("run", "")))
+        idx_lua = next(i for i, s in enumerate(steps) if str(s.get("name", "")).startswith("Build PUC Lua"))
+        idx_native = next(i for i, s in enumerate(steps) if str(s.get("name", "")) == "Build native KDF helper")
+        idx_fetch = next(i for i, s in enumerate(steps) if "scripts/fetch_library.py" in str(s.get("run", "")))
+        self.assertGreater(idx_cross, max(idx_lua, idx_native, idx_fetch))
+        self.assertIn("LUA_BIN", steps[idx_cross].get("env", {}))
+
 
 if __name__ == "__main__":
     unittest.main()
