@@ -42,9 +42,10 @@ jobs:
           curl -fsSL --retry 3 --max-time 60 https://www.lua.org/ftp/lua-5.1.5.tar.gz -o "$SRC_DIR/lua-5.1.5.tar.gz"
           echo "2640fc56a795f29d28ef15e13c34a47e223960b0240e8cb0a82d9b0738695333  $SRC_DIR/lua-5.1.5.tar.gz" | sha256sum -c -
           tar -xzf "$SRC_DIR/lua-5.1.5.tar.gz" -C "$SRC_DIR"
-          make -C "$SRC_DIR/lua-5.1.5" -j4 linux
+          make -C "$SRC_DIR/lua-5.1.5/src" -j4 all MYCFLAGS="-DLUA_USE_POSIX -DLUA_USE_DLOPEN" MYLIBS="-Wl,-E -ldl"
           make -C "$SRC_DIR/lua-5.1.5" INSTALL_TOP="$RUNNER_TEMP/lua515" install
           "$RUNNER_TEMP/lua515/bin/lua" -v
+          "$RUNNER_TEMP/lua515/bin/lua" -e 'assert(package.loadlib, "package.loadlib missing")'
 
       - name: Lua unit tests (PUC Lua 5.1.5)
         shell: bash

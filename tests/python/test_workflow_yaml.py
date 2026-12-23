@@ -28,6 +28,13 @@ class WorkflowYamlTests(unittest.TestCase):
             if "uses" in step:
                 self.assertIs(type(step["uses"]), str, "uses must be string at step %d" % idx)
 
+    def test_lua_build_flags_enable_dlopen_without_readline(self):
+        yml = (ROOT / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
+        self.assertIn("LUA_USE_DLOPEN", yml)
+        self.assertIn("-ldl", yml)
+        self.assertIn("package.loadlib", yml)
+        self.assertNotIn("make -C", yml.split("lua-5.1.5")[2] if len(yml.split("lua-5.1.5")) > 2 else "")
+
 
 if __name__ == "__main__":
     unittest.main()
