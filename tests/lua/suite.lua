@@ -32,4 +32,5 @@ return {
   "test_adapter_target_stem",
   "test_adapter_receive",
   "test_adapter_width_controller",
+  "test_adapter_runtime",
 }
