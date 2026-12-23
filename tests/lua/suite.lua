@@ -34,4 +34,5 @@ return {
   "test_adapter_width_controller",
   "test_adapter_runtime",
   "test_mudlet_io",
+  "test_colors_popup",
 }

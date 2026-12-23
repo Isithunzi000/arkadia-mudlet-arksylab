@@ -34,6 +34,7 @@ local function freshState(opts)
     removedFiles = {},
     packageUninstallReturn = true,
     mudletVersionTooOld = false,
+    geyserLabels = {},
   }
 end
 
@@ -313,6 +314,73 @@ local function installGlobals()
     local json = require("json_helper")
     local v = json.decode(str)
     return v
+  end
+
+  local Geyser = {}
+  Geyser.Label = {}
+  local LabelMethods = {}
+  LabelMethods.__index = LabelMethods
+
+  function LabelMethods:setColor(r, g, b, a)
+    assert(self.deleted ~= true, 'setColor on deleted label')
+    self.color = { r, g, b, a == nil and 255 or a }
+    return self
+  end
+
+  function LabelMethods:echo(msg, color)
+    assert(self.deleted ~= true, 'echo on deleted label')
+    local useColor = color or self.fgColor
+    self.message = msg
+    self.echoLog[#self.echoLog + 1] = { text = msg, color = useColor, propFgColor = self.fgColor }
+    return self
+  end
+
+  function LabelMethods:setClickCallback(fn)
+    self.clickCallback = fn
+    return self
+  end
+
+  function LabelMethods:click(ev)
+    if self.clickCallback then self.clickCallback(ev) end
+  end
+
+  function LabelMethods:show() self.visible = true; return self end
+  function LabelMethods:hide() self.visible = false; return self end
+  function LabelMethods:move(x, y) self.x = x; self.y = y; return self end
+  function LabelMethods:resize(w, h) self.width = w; self.height = h; return self end
+  function LabelMethods:setStyleSheet(css) self.stylesheet = css; return self end
+
+  function LabelMethods:delete()
+    if self.deleted then return true end
+    self.deleted = true
+    self.visible = false
+    if state.geyserLabels[self.name] == self then state.geyserLabels[self.name] = nil end
+    return true
+  end
+
+  function Geyser.Label:new(opts)
+    opts = opts or {}
+    local name = opts.name
+    assert(type(name) == 'string' and name ~= '', 'Geyser label name required')
+    if state.geyserLabels[name] ~= nil then
+      error("Geyser label name already exists: " .. name, 2)
+    end
+    local lbl = setmetatable({
+      name = name, x = opts.x or 0, y = opts.y or 0,
+      width = opts.width or 0, height = opts.height or 0,
+      fgColor = opts.fgColor or 'white', message = opts.message or '',
+      color = nil, visible = true, deleted = false, clickCallback = nil,
+      echoLog = {},
+    }, LabelMethods)
+    state.geyserLabels[name] = lbl
+    return lbl
+  end
+
+  _G.Geyser = Geyser
+  _G.deleteLabel = function(name)
+    local lbl = state.geyserLabels[name]
+    if lbl then lbl:delete() return true end
+    return false
   end
 
   _G.yajl = _G.yajl or {}
