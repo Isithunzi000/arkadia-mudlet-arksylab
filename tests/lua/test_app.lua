@@ -136,7 +136,7 @@ return {
     local key = app.getRuntime().getState().getKey()
     assert(type(key) == 'string' and #key == 32, 'session key ready via native kdf')
 
-    local enc = codec.encodeForSend('Witaj Alabaster', { mode = 'keyed', dialectId = 0, key = key })
+    local enc = codec.encodeForSend('Witaj Alabaster', { mode = 'keyed', dialectId = 0, key = key, rng = h.rngSeq(4242) })
     local line = 'Alabaster mowi: ' .. enc.wire
     stub.setBufferLine(line)
     local lineItem = stub.findItem(trMod.TRIGGER_LINE, 'trigger')
@@ -156,7 +156,7 @@ return {
     local info = makeAppEnv(stub)
     local app = info.app
     app.start()
-    local enc = codec.encodeForSend('proba echo', { mode = 'open', dialectId = 0 })
+    local enc = codec.encodeForSend('proba echo', { mode = 'open', dialectId = 0, rng = h.rngSeq(4243) })
     local rawLine = 'Alabaster mowi: ' .. enc.wire
     app.handleCommandInput('/arksylab echo on')
     stub.setBufferLine(rawLine)
