@@ -10,8 +10,12 @@ fallbackiem na wariant B (czysty Lua liczony w małych porcjach bez blokowania i
 
 ## Stan
 
-Etap 1 ukończony: czysty rdzeń protokołu w `src/arksylab/` wraz z zestawem testów Lua,
-Node i Python oraz testami krzyżowymi względem przypiętej biblioteki JavaScript.
+Etap 2 ukończony: czysty rdzeń protokołu w `src/arksylab/` oraz warstwa logiki adaptera
+w `src/arksylab/adapter/` (stan postaci, automatyczny dialekt, bierna pamięć odmiany,
+bieżące obiekty z GMCP, wysyłka `as`/`ash`, odbiór i podmiana linii, komendy `/arksylab`,
+kontroler szerokości ekranu i cykl życia sesji postaci `runtime`). Logika jest testowana
+zestawami Lua, Python i Node oraz testami krzyżowymi względem niezmienionych źródeł JS.
+Integracja z interfejsem i eventami Mudlet 5.0.1 oraz paczka `.mpackage` należą do Etapu 3.
 Pierwsza wersja paczki to będzie `1.0.0` — zostanie wydana dopiero po integracji z Mudletem
 i testach na oficjalnym binarium Mudlet 5.0.1. Paczka nie jest jeszcze publikowana w katalogach.
 
