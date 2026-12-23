@@ -7,6 +7,8 @@ package.path = root .. "/src/?.lua;" .. root .. "/src/?/init.lua;" .. root .. "/
 local syll = require("arksylab.syllables")
 local crypto = require("arksylab.crypto")
 local frame = require("arksylab.frame")
+local indexMod = require("arksylab.index")
+local json = require("json_helper")
 local h = require("test_helpers")
 
 local function hexToBin(hh)
@@ -67,6 +69,16 @@ for line in fin:lines() do
   elseif op == "decodeFrameKeyed" then
     local dec = frame.decodeFrame(hexToBin(fields[2]), { key = hexToBin(fields[3]) })
     outStr = dec and binToHex(dec.content) or "NIL"
+  elseif op == "codecDecode" then
+    local codec = indexMod.createCodec({ tables = tables, profile = require("arksylab.profile.arkadia").arkadiaProfile })
+    local keyHex = fields[3]
+    local key = (keyHex ~= "") and hexToBin(keyHex) or nil
+    local dec = codec.decodePayload(hexToBin(fields[2]), { key = key })
+    if dec == nil then
+      outStr = "NIL"
+    else
+      outStr = (json.encode(dec):gsub(".", function(c) return string.format("%02x", string.byte(c)) end))
+    end
   else
     error("unknown op: " .. tostring(op))
   end

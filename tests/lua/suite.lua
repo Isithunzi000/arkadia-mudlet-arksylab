@@ -20,4 +20,7 @@ return {
   "test_sendcheck",
   "test_width",
   "test_dialect_marker_echo",
+  "test_golden",
+  "test_dialects",
+  "test_dialects_data",
 }
