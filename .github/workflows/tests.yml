@@ -6,7 +6,7 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -27,5 +27,30 @@ jobs:
       - name: Node unit tests
         run: node --test tests/node/*.test.mjs
 
+      - name: Fetch pinned arksylab-js library
+        run: python3 scripts/fetch_library.py
+
+      - name: Verify generated data matches pin
+        run: node scripts/gen_from_pin.mjs --check
+
+      - name: Build PUC Lua 5.1.5 from verified source tarball
+        shell: bash
+        run: |
+          set -euo pipefail
+          SRC_DIR="$RUNNER_TEMP/lua-src"
+          mkdir -p "$SRC_DIR"
+          curl -fsSL --retry 3 --max-time 60 https://www.lua.org/ftp/lua-5.1.5.tar.gz -o "$SRC_DIR/lua-5.1.5.tar.gz"
+          echo "2640fc56a795f29d28ef15e13c34a47e223960b0240e8cb0a82d9b0738695333  $SRC_DIR/lua-5.1.5.tar.gz" | sha256sum -c -
+          tar -xzf "$SRC_DIR/lua-5.1.5.tar.gz" -C "$SRC_DIR"
+          make -C "$SRC_DIR/lua-5.1.5" -j4 linux
+          make -C "$SRC_DIR/lua-5.1.5" INSTALL_TOP="$RUNNER_TEMP/lua515" install
+          "$RUNNER_TEMP/lua515/bin/lua" -v
+
+      - name: Lua unit tests (PUC Lua 5.1.5)
+        shell: bash
+        run: "$RUNNER_TEMP/lua515/bin/lua" tests/lua/run.lua
+
       - name: Python unit tests
+        env:
+          LUA_BIN: ${{ runner.temp }}/lua515/bin/lua
         run: python3 -m unittest discover -s tests/python -p 'test_*.py' -v
