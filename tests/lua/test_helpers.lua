@@ -181,4 +181,64 @@ function M.nativeModule()
   return nativeMod
 end
 
+-- Deterministic virtual clock compatible with JS test clock API (dot calls).
+function M.makeClock()
+  local nextId = 1
+  local now = 0
+  local timers = {}
+  local clock = {}
+  function clock.setTimeout(fn, ms)
+    local id = nextId
+    nextId = nextId + 1
+    timers[id] = { fn = fn, due = now + ms, order = id }
+    return id
+  end
+  function clock.clearTimeout(id)
+    if id ~= nil then timers[id] = nil end
+  end
+  function clock.advance(ms)
+    local target = now + ms
+    for _ = 1, 10000 do
+      local bestId, best = nil, nil
+      for id, tm in pairs(timers) do
+        if tm.due <= target and (not best or tm.due < best.due or (tm.due == best.due and id < bestId)) then
+          bestId, best = id, tm
+        end
+      end
+      if not best then break end
+      timers[bestId] = nil
+      now = best.due
+      best.fn()
+    end
+    now = target
+  end
+  function clock.activeCount()
+    local n = 0
+    for _ in pairs(timers) do n = n + 1 end
+    return n
+  end
+  function clock.now() return now end
+  return clock
+end
+
+-- Simple in-memory colon store (get/set/remove) like Etap 0 MemStore.
+function M.makeMemStore(initial)
+  local data = {}
+  for k, v in pairs(initial or {}) do data[k] = v end
+  local store = { data = data, writes = {}, memoryOnly = true }
+  function store:get(k) return self.data[k] end
+  function store:set(k, v) self.data[k] = v; self.writes[#self.writes + 1] = { key = k, value = v } end
+  function store:remove(k) self.data[k] = nil; self.writes[#self.writes + 1] = { key = k, removed = true } end
+  function store:update(fn) fn(self.data); self.writes[#self.writes + 1] = { update = true } end
+  return store
+end
+
+function M.assertAsciiText(s, label)
+  assert(type(s) == 'string', (label or 'text') .. ' must be a string')
+  for i = 1, #s do
+    local b = string.byte(s, i)
+    assert(b >= 32 and b <= 126, (label or 'text') .. ' has non-ASCII or control byte ' .. b .. ' at ' .. i)
+  end
+end
+
 return M

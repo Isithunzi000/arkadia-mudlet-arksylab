@@ -25,4 +25,7 @@ return {
   "test_dialects_data",
   "test_adapter_odmiana",
   "test_adapter_objects",
+  "test_adapter_state",
+  "test_adapter_dialect_auto",
+  "test_adapter_commands",
 }
