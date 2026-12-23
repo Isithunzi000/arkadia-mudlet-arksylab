@@ -35,6 +35,24 @@ class WorkflowYamlTests(unittest.TestCase):
         self.assertIn("package.loadlib", yml)
         self.assertNotIn("make -C", yml.split("lua-5.1.5")[2] if len(yml.split("lua-5.1.5")) > 2 else "")
 
+    def test_native_matrix_job_and_build_steps_present(self):
+        yml = (ROOT / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
+        try:
+            doc = yaml.safe_load(yml)
+        except Exception as exc:
+            self.fail("workflow yaml invalid: %s" % type(exc).__name__)
+        jobs = doc.get("jobs") or {}
+        self.assertIn("native", jobs, "native matrix job missing")
+        matrix_os = (jobs["native"].get("strategy", {}).get("matrix", {}) or {}).get("os", [])
+        self.assertEqual(set(matrix_os), {"ubuntu-latest", "windows-latest", "macos-latest"})
+        native_runs = " ".join(str(s.get("run", "")) for s in jobs["native"].get("steps", []))
+        self.assertIn("scripts/build_native.py", native_runs)
+        self.assertIn("--with-lua", native_runs)
+        self.assertIn("scripts/run_lua_tests.py", native_runs)
+        test_runs = " ".join(str(s.get("run", "")) for s in jobs["test"].get("steps", []))
+        self.assertIn("scripts/build_native.py", test_runs)
+        self.assertIn("scripts/run_lua_tests.py", test_runs)
+
 
 if __name__ == "__main__":
     unittest.main()

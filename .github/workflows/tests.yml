@@ -47,10 +47,13 @@ jobs:
           "$RUNNER_TEMP/lua515/bin/lua" -v
           "$RUNNER_TEMP/lua515/bin/lua" -e 'assert(package.loadlib, "package.loadlib missing")'
 
+      - name: Build native KDF helper
+        run: python3 scripts/build_native.py
+
       - name: Lua unit tests (PUC Lua 5.1.5)
-        shell: bash
-        run: |
-          "$RUNNER_TEMP/lua515/bin/lua" tests/lua/run.lua
+        env:
+          LUA_BIN: ${{ runner.temp }}/lua515/bin/lua
+        run: python3 scripts/run_lua_tests.py
 
       - name: Install PyYAML for workflow syntax check
         run: python3 -m pip install --disable-pip-version-check pyyaml==6.0.5
@@ -59,3 +62,26 @@ jobs:
         env:
           LUA_BIN: ${{ runner.temp }}/lua515/bin/lua
         run: python3 -m unittest discover -s tests/python -p 'test_*.py' -v
+
+  native:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - windows-latest
+          - macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Build native KDF helper and Lua 5.1.5 interpreter
+        run: python scripts/build_native.py --with-lua
+
+      - name: Lua unit tests including native module
+        run: python scripts/run_lua_tests.py
+
+      - name: Native parity tests against Python hashlib
+        run: python -m unittest discover -s tests/python -p 'test_native_parity.py' -v

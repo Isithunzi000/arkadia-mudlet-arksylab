@@ -13,7 +13,8 @@ local suiteList = dofile(scriptDir .. "/suite.lua")
 assert(type(suiteList) == "table", "suite.lua must return a table of test basenames")
 
 local passCases, failCases = 0, 0
-local tmpRoot = (os.getenv("TMPDIR") or os.getenv("TEMP") or "/tmp") .. "/arksylab_lua_tests"
+ARKSYLAB_TEST_ROOT = rootDir
+local tmpRoot = ((os.getenv("TMPDIR") or os.getenv("TEMP") or "/tmp") .. "/arksylab_lua_tests"):gsub("\\", "/")
 
 for _, base in ipairs(suiteList) do
   assert(type(base) == "string" and base:match("^[%w_]+$"), "invalid suite entry")

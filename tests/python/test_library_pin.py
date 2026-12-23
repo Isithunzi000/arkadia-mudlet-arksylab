@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import fetch_library  # noqa: E402
+import run_lua_tests  # noqa: E402
 
 EXPECTED_COMMIT = "6b4116b8b8728d6f5c7ddc34948844f6403f209f"
 EXPECTED_TARBALL_SHA = "6f84162b4450acbe5075364aa5166d54a0b3180ce3f7787faa2f0d0015f8e42a"
@@ -119,7 +120,7 @@ class LibraryPinTests(unittest.TestCase):
         self.assertIn(LUA_TARBALL_SHA, yml)
         self.assertIn("python3 scripts/fetch_library.py", yml)
         self.assertIn("node scripts/gen_from_pin.mjs --check", yml)
-        self.assertIn("tests/lua/run.lua", yml)
+        self.assertIn("scripts/run_lua_tests.py", yml)
         self.assertIn("LUA_BIN", yml)
 
 
@@ -146,8 +147,7 @@ class GenDataParityTests(unittest.TestCase):
         self.assertEqual(expected_js.returncode, 0, expected_js.stderr)
         expected = json.loads(expected_js.stdout)
 
-        lua_bin = os.environ.get("LUA_BIN") or shutil.which("lua5.1") or shutil.which("lua")
-        self.assertIsNotNone(lua_bin, "lua5.1 binary required via LUA_BIN or PATH")
+        lua_bin = run_lua_tests.find_lua_bin(ROOT)
         lua_run = subprocess.run(
             [lua_bin, "tests/lua/dump_gen_data_json.lua"],
             cwd=str(ROOT), capture_output=True, text=True,
