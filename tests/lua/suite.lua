@@ -23,4 +23,6 @@ return {
   "test_golden",
   "test_dialects",
   "test_dialects_data",
+  "test_adapter_odmiana",
+  "test_adapter_objects",
 }
