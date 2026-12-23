@@ -1,23 +1,129 @@
-# arkadia-mudlet-arksylab
+# ArkSylab dla Mudleta
 
-Plugin ArkSylab (sylabowy kamuflaż mowy) dla klienta Arkadia MUD **Mudlet**.
+Sylabowy kamuflaż mowy (ArkSylab) dla klienta **Mudlet** na grze **Arkadia MUD** (`https://arkadia.rpg.pl`).
+Port protokołu z biblioteki `arksylab-js` przypiętej do tagu `v1.2.0` (weryfikowany commit i suma SHA-256
+archiwum w `LIBRARY-PIN.json`) oraz logiki adaptera wtyczek www/Dargoth.
 
-Protokół jest portowany z biblioteki `arksylab-js` przypiętej w pliku `LIBRARY-PIN.json`
-do tagu `v1.2.0` (commit oraz suma SHA-256 archiwum są weryfikowane przy pobieraniu).
-Rdzeń protokołu działa na czystym Lua 5.1.5; kryptoanaliza słowa hasłowego (scrypt)
-używa wariantu A (natywny moduł C z weryfikacją SHA-256 przed załadowaniem) z automatycznym
-fallbackiem na wariant B (czysty Lua liczony w małych porcjach bez blokowania interfejsu).
+> **Status projektu:** Etap 3 ukończony (integracja z klientem Mudlet, panel kolorów Geyser, aktualizator,
+> budowanie XML i `.mpackage`). Pierwsza wersja paczki to `1.0.0` — tag `v1.0.0` i GitHub Release
+> `ArkSylab v1.0.0` zostaną utworzone po przejściu testów na oficjalnym binarium Mudlet 5.0.1 w CI (Etap 4).
+> W chwili kończenia Etapu 3 paczka nie jest jeszcze opublikowana w Releases ani w żadnym katalogu zewnętrznym.
 
-## Stan
+## O wtyczce
 
-Etap 2 ukończony: czysty rdzeń protokołu w `src/arksylab/` oraz warstwa logiki adaptera
-w `src/arksylab/adapter/` (stan postaci, automatyczny dialekt, bierna pamięć odmiany,
-bieżące obiekty z GMCP, wysyłka `as`/`ash`, odbiór i podmiana linii, komendy `/arksylab`,
-kontroler szerokości ekranu i cykl życia sesji postaci `runtime`). Logika jest testowana
-zestawami Lua, Python i Node oraz testami krzyżowymi względem niezmienionych źródeł JS.
-Integracja z interfejsem i eventami Mudlet 5.0.1 oraz paczka `.mpackage` należą do Etapu 3.
-Pierwsza wersja paczki to będzie `1.0.0` — zostanie wydana dopiero po integracji z Mudletem
-i testach na oficjalnym binarium Mudlet 5.0.1. Paczka nie jest jeszcze publikowana w katalogach.
+ArkSylab koduje treść wypowiedzi w sekwencje sylab (jawny kanał `as` lub hasłowy `ash` z kluczem scrypt
+i szyfrem ChaCha20-Poly1305) i podmienia odebrane linie szyfru na czytelny tekst z markerem dialektu.
+
+- Nośniki mowy: `szepnij`, `powiedz`, `krzyknij`, `ppowiedz`, `pkrzyknij`, `'` i `"` zgodnie z profilem Arkadii.
+- Jawny odbiorca obiektu tylko jako `ob_<numer>` (np. `ob_123`); skróty `@` nie są rozwijane.
+- Obiekty w pomieszczeniu pobierane wyłącznie pasywnie z GMCP (`Objects.Nums`, `Objects.Data`) — zero komend
+  do gry i zero odpytywania w tle w celu pozyskania listy obiektów.
+- Pasywna pamięć odmian z linii ręcznie wpisanego `odmien` — wtyczka sama nie wysyła `odmien` i nigdy nie
+  ukrywa tych linii na ekranie.
+- Dialekt automatyczny z rasy postaci (`char.info`) lub ręczny, 8 dialektów Arkadii.
+- Domyślne kolory tekstu: jawny `#35c4ff`, hasłowy `#b48cff`; okno Geyser z 24 próbkami i podglądem dwóch
+  syntetycznych linii.
+- Komunikaty wtyczki w grze są czysto ASCII (bez polskich znaków diakrytycznych).
+
+## Instalacja
+
+1. Pobierz z GitHub Releases plik `arkadia_mudlet_arksylab.mpackage` (stała nazwa bez numeru wersji).
+   Docelowy adres katalogu wydań: `https://github.com/Isithunzi000/arkadia-mudlet-arksylab/releases`
+   (pierwsze wydanie `v1.0.0` pojawi się po etapie weryfikacji na Mudlet 5.0.1).
+2. W Mudlet otwórz **Package Manager** i załaduj plik `.mpackage`.
+3. Po załadowaniu wtyczka rejestruje grupę triggerów `arksylab` oraz aliasy `as`, `ash` i `/arksylab`.
+   Wszystkie triggery i aliasy są sprzątane przy przeładowaniu i odinstalowaniu paczki.
+
+Ustawienia są zapisywane **osobno dla każdej postaci** (po poznaniu dodatniego `id` postaci z `Char.Info`)
+w plikach `arksylab_char_<id>.lua` bezpośrednio w katalogu profilu Mudlet (`getMudletHomeDir()`).
+Przed poznaniem `id` postaci wszystkie ustawienia i hasło żyją wyłącznie w pamięci RAM i nie są zapisywane na dysk.
+
+## Komendy
+
+Wszystkie komendy lokalne zaczynają się od `/arksylab` i nie są wysyłane do serwera gry. Lokalne `as` i `ash`
+są przechwytywane przez aliasy paczki: do gry wychodzi wyłącznie gotowa zakodowana linia wysłana przez `send(cmd, false)`
+(bez lokalnego echa surowego szyfru).
+
+- Wysyłka:
+  - `as <treść lub odbiorca i treść>` — wypowiedź jawna (`powiedz`, `'`, `krzyknij`, `szepnij`, `ppowiedz` / `"` z przysłówkiem przed `do`, `pkrzyknij <przysłówek> <treść>`);
+  - `ash <treść lub odbiorca i treść>` — wypowiedź z hasłem (wymaga ustawionego hasła);
+  - `ob_<numer>` jako pierwszy token celu — jawny numer obiektu.
+- Hasło:
+  - `/arksylab haslo <hasło>` (EN: `/arksylab pass <hasło>`) — ustawia i wyprowadza klucz dla bieżącej postaci;
+  - `/arksylab haslo reset` — usuwa hasło i klucz pochodny z RAM i magazynu postaci.
+- Dialekt:
+  - `/arksylab dialekt` lub `/arksylab dialekt auto` (EN: `dialect`) — tryb automatyczny według rasy z `char.info`;
+  - `/arksylab dialekt czlowiek|elf|polelf|ogr|gnom|krasnolud|halfling|mutant` — ręczny wybór dialektu.
+- Kolory:
+  - `/arksylab kolory` — wypisuje aktualne kolory i otwiera okno Geyser;
+  - `/arksylab kolory otwarte` lub `/arksylab kolory haslowe` (EN: `open`, `keyed`) — otwiera okno dla wskazanego celu;
+  - `/arksylab kolory otwarte #rrggbb` / `/arksylab kolory haslowe #rrggbb` — ustawia kolor bez otwierania okna (nieprawidłowy hex jest odrzucany z komunikatem);
+  - `/arksylab kolory reset` — przywraca domyślne kolory.
+- Szerokość ekranu:
+  - `/arksylab szerokosc` — status; `/arksylab szerokosc auto` — tryb automatyczny szerokości `0` (dla jednolinijkowego dekodowania);
+  - `/arksylab szerokosc reset` — przywraca zapamiętaną pierwotną szerokość i wyłącza zarządzanie dla postaci;
+  - częściowe `char.options` bez `screen_width` oraz pakiety inne niż `char.options` (np. `Char.Options.Info`) są ignorowane; wtyczka nie cofa ręcznych zmian szerokości dokonanych poza nią.
+- Podgląd surowej linii i pozostałe:
+  - `/arksylab echo [on|off]` — włącza/wyłącza pokazywanie surowej wypowiedzi razem z rozkodowaną (domyślnie `off`); nie zmienia opcji serwerowej `echo` w grze;
+  - `/arksylab status`, `/arksylab pomoc` (EN: `help`);
+  - `/arksylab aktualizuj` (EN: `/arksylab update`) — ręczne sprawdzenie i aktualizacja paczki.
+
+## Wymagania
+
+- Klient Mudlet; docelowy i testowany w wydaniu jest **Mudlet 5.0.1** (minimalna wersja dla aktualizatora to 4.6).
+- Włączony GMCP na koncie postaci — wtyczka korzysta z pakietów `Char.Info`, `Char.Options`, `Objects.Nums` i `Objects.Data`.
+- Dla okna wyboru kolorów biblioteka Geyser (wbudowana w standardową dystrybucję Mudlet). Gdy Geyser jest
+  niedostępny, komendy hex działają nadal, a komenda okna wypisuje lokalną wskazówkę.
+
+## Ograniczenia platformowe
+
+- Rdzeń działa na czystym Lua 5.1 zgodnym z interpreterem Mudlet (LuaJIT). Długie hasła i limity ramek są
+  identyczne jak w rdzeniu `arksylab-js` `v1.2.0`.
+- Wyprowadzanie klucza (`scrypt`) używa wariantu A (natywny moduł C ładowany tylko po weryfikacji sumy SHA-256
+  z manifestu, rozmiaru i wektora testowego) lub wariantu B (czysty Lua liczony w małych porcjach przez timery,
+  bez zamrażania interfejsu), gdy moduł natywny nie jest dostępny dla danej platformy.
+- W losowości wykorzystywane jest wyłącznie kryptograficzne źródło systemowe (`random_bytes` natywnego modułu
+  lub `/dev/urandom`); brak bezpiecznego źródła losowości powoduje czystą odmowę wysyłki z komunikatem, nigdy
+  fallback na generator pseudolosowy.
+- Pole linii mowy nie jest filtrowane po kolorze ANSI; rozkodowana treść wstawiana jest do bufora jako zwykły
+  tekst (bez interpretacji HTML czy kodów kolorów z payloadu).
+- Okno kolorów Geyser: 24 próbki (z oboma kolorami domyślnymi), dwa syntetyczne podglądy, przełącznik celu
+  „otwarty”/„hasło”, tekst nieprzezroczysty bez suwaka alfa, `fgColor` ustawiane przed `echo`.
+
+## Aktualizacje
+
+Aktualizator stosuje się do konwencji rodziny (`docs/KONWENCJE.md` sekcja 7):
+
+- Na starcie paczki (opóźnienie 10 s) wykonywany jest **cichy** odczyt statycznego pliku `latest.json` z
+  GitHub Releases (`releases/latest/download/latest.json`, bez zapytań do `api.github.com` i jego limitów anonimowych).
+- Auto-sprawdzenie ma próg odstępu **8 godzin** (cache w pliku `arkadia_mudlet_arksylab_update_cache.lua`
+  w katalogu profilu). Gdy nowa wersja istnieje, gracz otrzymuje **wyłącznie powiadomienie** — nic nie jest
+  pobierane ani instalowane samoczynnie.
+- Ręczna komenda `/arksylab aktualizuj` pomija próg czasowy, pobiera `arkadia_mudlet_arksylab.mpackage` z
+  wydania o danym tagu i przed instalacją sprawdza ją (`verifyPkg`: nagłówek `PK`, rekord końca archiwum EOCD
+  i obecność nazwy własnego XML). Plik nieprzechodzący weryfikacji jest usuwany.
+- Instalacja usuwa starą paczkę `arkadia_mudlet_arksylab`, instaluje nową po sekundzie i prosi o restart Mudleta.
+
+## Licencja
+
+GNU Affero General Public License w wersji 3 (AGPL-3.0) — pełny tekst licencji znajduje się w pliku `LICENSE`.
+
+## Budowanie paczki lokalnie
+
+Artefakty powstają w katalogu `dist/` (katalog ignorowany przez git — nie jest commitowany):
+
+```sh
+python3 scripts/build_xml.py
+python3 scripts/validate_xml.py
+python3 scripts/check_metadata.py
+python3 scripts/build_mpackage.py
+python3 scripts/build_mpackage.py --check
+```
+
+Wynikiem są `dist/arkadia_mudlet_arksylab.xml` i `dist/arkadia_mudlet_arksylab.mpackage`. W `.mpackage` trafiają
+wyłącznie `config.lua` (bez pola `created`), XML z modułami `package.preload` i plik `LICENSE`. Wpisy zipa są
+posortowane z datą `(1980, 1, 1, 0, 0, 0)`, więc dwa buildy na tym samym kodzie mają identyczne SHA-256.
+Stempel daty aktualizuje się poleceniem `python3 scripts/stamp_build_date.py` przed wydaniem.
 
 ## Uruchamianie testów lokalnie
 

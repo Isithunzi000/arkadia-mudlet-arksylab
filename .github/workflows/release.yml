@@ -1,0 +1,118 @@
+# Release workflow - tag v* publishes .xml + .mpackage + latest.json.
+# Guard: tag (without v) == ARKSYLAB_VERSION in src/arksylab/version.lua.
+# Double build must produce identical SHA-256. No external marketplace publication here.
+name: Release
+
+'on':
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+
+      - name: Resolve tag
+        id: tag
+        run: |
+          set -euo pipefail
+          if [ -n "${GITHUB_REF_NAME:-}" ] && [ "${GITHUB_REF_TYPE:-}" = "tag" ]; then
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=$(git describe --tags --abbrev=0)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: "Guard: tag == ARKSYLAB_VERSION in version.lua"
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "ERROR: tag must have format vX.Y.Z: $TAG" >&2; exit 1; }
+          VER="${TAG#v}"
+          SRCV=$(grep -oP 'local ARKSYLAB_VERSION = "\K[^"]+' src/arksylab/version.lua | head -1)
+          echo "tag=$TAG ARKSYLAB_VERSION=$SRCV"
+          if [ "$SRCV" != "$VER" ]; then
+            echo "ERROR: version mismatch (tag $TAG vs version.lua $SRCV)" >&2
+            exit 1
+          fi
+
+      - name: "Release notes from docs/RELEASES.md (fail when section missing)"
+        id: notes
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          set -euo pipefail
+          VER="${TAG#v}"
+          NOTES=$(awk -v ver="$VER" '
+            $0 == "## v" ver { found=1; next }
+            /^## / { if (found) exit }
+            found { print }
+          ' docs/RELEASES.md)
+          if [ -z "${NOTES//[[:space:]]/}" ]; then
+            echo "ERROR: missing non-empty section ## v$VER in docs/RELEASES.md" >&2
+            exit 1
+          fi
+          {
+            echo "notes<<RELEASES_EOF"
+            printf '%s\n' "$NOTES"
+            echo "RELEASES_EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Generate XML from sources
+        run: python3 scripts/build_xml.py
+
+      - name: Validate XML well-formedness
+        run: python3 scripts/validate_xml.py
+
+      - name: Metadata consistency check
+        run: python3 scripts/check_metadata.py
+
+      - name: "Determinism gate: two builds with identical SHA-256"
+        run: |
+          set -euo pipefail
+          python3 scripts/build_mpackage.py
+          S1=$(sha256sum dist/arkadia_mudlet_arksylab.mpackage | awk '{print $1}')
+          python3 scripts/build_mpackage.py
+          S2=$(sha256sum dist/arkadia_mudlet_arksylab.mpackage | awk '{print $1}')
+          echo "SHA-256 mpackage build 1: $S1"
+          echo "SHA-256 mpackage build 2: $S2"
+          if [ "$S1" != "$S2" ]; then
+            echo "ERROR: non-deterministic mpackage ($S1 != $S2)" >&2
+            exit 1
+          fi
+
+      - name: Updater metadata latest.json
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          set -euo pipefail
+          printf '{"tag_name":"%s"}\n' "$TAG" > dist/latest.json
+
+      - name: Publish GitHub Release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.tag.outputs.tag }}
+          NOTES: ${{ steps.notes.outputs.notes }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/arkadia_mudlet_arksylab.mpackage dist/arkadia_mudlet_arksylab.xml dist/latest.json --clobber
+            gh release edit "$TAG" --draft=false --title "ArkSylab $TAG" --notes "$NOTES"
+          else
+            gh release create "$TAG" dist/arkadia_mudlet_arksylab.mpackage dist/arkadia_mudlet_arksylab.xml dist/latest.json \
+              --title "ArkSylab $TAG" \
+              --notes "$NOTES"
+          fi

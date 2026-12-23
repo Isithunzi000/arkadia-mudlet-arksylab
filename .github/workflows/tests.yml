@@ -60,6 +60,18 @@ jobs:
           LUA_BIN: ${{ runner.temp }}/lua515/bin/lua
         run: python3 scripts/run_lua_tests.py
 
+      - name: Generate package XML
+        run: python3 scripts/build_xml.py
+
+      - name: Validate package XML
+        run: python3 scripts/validate_xml.py
+
+      - name: Check package metadata
+        run: python3 scripts/check_metadata.py
+
+      - name: Check deterministic mpackage build
+        run: python3 scripts/build_mpackage.py --check
+
       - name: Install PyYAML for workflow syntax check
         run: python3 -m pip install --disable-pip-version-check pyyaml==6.0.5
 

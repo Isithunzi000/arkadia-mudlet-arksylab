@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Metadata consistency guard: version.lua == XML == config.lua, README and RELEASES sections."""
+import os
+import re
+import sys
+import tempfile
+import zipfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build_mpackage
+
+ROOT = build_mpackage.ROOT
+REQUIRED_README_SECTIONS = [
+    "## O wtyczce", "## Instalacja", "## Komendy", "## Wymagania",
+    "## Ograniczenia platformowe", "## Aktualizacje", "## Licencja",
+]
+
+
+def fail(msg):
+    raise SystemExit("ERROR metadata: " + msg)
+
+
+def extract_release_notes(text, version):
+    lines = text.splitlines()
+    target = "## v" + version
+    out = []
+    found = False
+    for line in lines:
+        if line.strip() == target:
+            found = True
+            continue
+        if found and line.startswith("## "):
+            break
+        if found:
+            out.append(line)
+    return "\n".join(out).strip()
+
+
+def main():
+    with open(os.path.join(ROOT, "src", "arksylab", "version.lua"), encoding="ascii") as f:
+        m = re.search(r'local ARKSYLAB_VERSION = "([^"]+)"', f.read())
+    if not m:
+        fail("ARKSYLAB_VERSION missing in version.lua")
+    version = m.group(1)
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        fail("version %r is not X.Y.Z" % version)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        mpkg, xml_path, _ = build_mpackage.build_zip(out_dir=tmp)
+        with open(xml_path, encoding="utf-8") as f:
+            xml = f.read()
+        mv = re.search(r'local PLUGIN_VERSION = "([^"]+)"', xml)
+        if not mv or mv.group(1) != version:
+            fail("XML PLUGIN_VERSION mismatch with version.lua")
+        mb = re.search(r'local PLUGIN_BUILD\s+= "([^"]+)"', xml)
+        if not mb or not re.fullmatch(r"\d{2}-\d{2}-\d{4}", mb.group(1)):
+            fail("XML PLUGIN_BUILD stamp invalid")
+        with zipfile.ZipFile(mpkg) as zf:
+            names = sorted(zf.namelist())
+            if names != sorted(["config.lua", "arkadia_mudlet_arksylab.xml", "LICENSE"]):
+                fail("unexpected zip entries: %r" % names)
+            cfg = zf.read("config.lua").decode("ascii")
+        if not re.search(r'^version = "%s"$' % re.escape(version), cfg, re.MULTILINE):
+            fail("config.lua version mismatch")
+        if re.search(r"^created\s*=", cfg, re.MULTILINE):
+            fail("config.lua must not contain created")
+        if 'mpackage = "arkadia_mudlet_arksylab"' not in cfg:
+            fail("config.lua mpackage name wrong")
+        if 'author = "Isithunzi000"' not in cfg:
+            fail("config.lua author wrong")
+        if "Wtyczka do gry Arkadia MUD (arkadia.rpg.pl)" not in cfg:
+            fail("config.lua description missing Arkadia phrase")
+
+    with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as f:
+        readme = f.read()
+    for section in REQUIRED_README_SECTIONS:
+        if section not in readme:
+            fail("README missing section: " + section)
+    if "arkadia.rpg.pl" not in readme or "/arksylab" not in readme:
+        fail("README missing Arkadia domain or /arksylab command")
+
+    with open(os.path.join(ROOT, "docs", "RELEASES.md"), encoding="utf-8") as f:
+        rel_text = f.read()
+    if not extract_release_notes(rel_text, version):
+        fail("docs/RELEASES.md has no non-empty section ## v" + version)
+
+    print("METADATA OK: version %s consistent and README/RELEASES complete" % version)
+
+
+if __name__ == "__main__":
+    main()
