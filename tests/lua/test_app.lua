@@ -139,7 +139,8 @@ return {
     local enc = codec.encodeForSend('Witaj Alabaster', { mode = 'keyed', dialectId = 0, key = key, rng = h.rngSeq(4242) })
     local line = 'Alabaster mowi: ' .. enc.wire
     stub.setBufferLine(line)
-    local lineItem = stub.findItem(trMod.TRIGGER_LINE, 'trigger')
+    local lineItem
+    for _, item in pairs(stub.state.items) do if item.kind == 'trigger' and not item.isGroup then lineItem = item break end end
     runItemCode(lineItem, { line = line, arksylab = _G.arksylab })
     h.eq(stub.state.bufferLine, 'Alabaster mowi: w ArkSylab dialekt czlowiek (haslo): Witaj Alabaster')
     h.eq(stub.state.deleteLineCount, 0)
@@ -190,7 +191,8 @@ return {
     -- find aliases by name patterns via transport list
     local asItem, ashItem, pluginItem
     for _, a in ipairs(trMod.ALIASES) do
-      local it = stub.findItem(a.name, 'alias')
+      local it
+      for _, cand in pairs(stub.state.items) do if cand.kind == 'alias' and cand.regex == a.regex then it = cand break end end
       if a.name:find('_ash$') then ashItem = it elseif a.name:find('_as$') then asItem = it else pluginItem = it end
     end
     runItemCode(pluginItem, { command = '/arksylab haslo super sekret', arksylab = _G.arksylab })

@@ -116,7 +116,7 @@ local function installGlobals()
     local existing = findGroup(name, kind)
     if existing then return true end
     local id = allocId()
-    state.items[id] = { id = id, kind = kind, isGroup = true, name = name, parent = "" }
+    state.items[id] = { id = id, kind = kind, isGroup = true, isTemporary = false, name = name, parent = "" }
     return true
   end
 
@@ -128,7 +128,7 @@ local function installGlobals()
     if type(patterns) ~= "table" then return nil, "patterns must be a table" end
     local id = allocId()
     state.items[id] = {
-      id = id, kind = "trigger", isGroup = false, name = name,
+      id = id, kind = "trigger", isGroup = false, isTemporary = false, name = name,
       parent = parent, patterns = patterns, code = code,
     }
     return id
@@ -141,30 +141,59 @@ local function installGlobals()
     end
     local id = allocId()
     state.items[id] = {
-      id = id, kind = "alias", isGroup = false, name = name,
+      id = id, kind = "alias", isGroup = false, isTemporary = false, name = name,
       parent = parent, regex = regex, code = code,
     }
     return id
   end
 
-  function _G.exists(name, itemType)
-    for _, item in pairs(state.items) do
-      local typeOk = itemType == nil or item.kind == itemType
-      if (item.name == name or item.id == name) and typeOk then
-        return item.id
-      end
-    end
-    return 0
+  -- Mudlet 5.0.1 tempRegexTrigger / tempAlias return numeric ids and set item name to tostring(id).
+  function _G.tempRegexTrigger(pattern, code, expiryCount)
+    assert(type(pattern) == "string", "tempRegexTrigger pattern string required")
+    assert(type(code) == "string" or type(code) == "function", "tempRegexTrigger code string/function required")
+    if type(expiryCount) == "number" then assert(expiryCount >= 1, "expiry count >= 1") end
+    local id = allocId()
+    state.items[id] = {
+      id = id, kind = "trigger", isGroup = false, isTemporary = true, name = tostring(id),
+      parent = "", patterns = { pattern }, code = code, expiryCount = expiryCount,
+    }
+    return id
   end
 
-  local function killItemsByNameOrId(target, kind)
+  function _G.tempAlias(regex, code)
+    assert(type(regex) == "string", "tempAlias regex string required")
+    assert(type(code) == "string" or type(code) == "function", "tempAlias code string/function required")
+    local id = allocId()
+    state.items[id] = {
+      id = id, kind = "alias", isGroup = false, isTemporary = true, name = tostring(id),
+      parent = "", regex = regex, code = code,
+    }
+    return id
+  end
+
+  function _G.exists(name, itemType)
+    local count = 0
+    local keyStr = tostring(name)
+    for _, item in pairs(state.items) do
+      local typeOk = itemType == nil or item.kind == itemType
+      if (item.name == keyStr or item.id == name) and typeOk then
+        count = count + 1
+      end
+    end
+    return count
+  end
+
+  -- Mudlet 5.0.1 killTrigger/killAlias kill only temporary items (permanent items are skipped).
+  local function killTempItems(target, kind)
+    local targetStr = tostring(target)
     local toRemove = {}
     for id, item in pairs(state.items) do
-      if item.kind == kind and (item.name == target or item.id == target) then
+      if item.kind == kind and item.isTemporary == true
+          and (item.name == targetStr or item.id == target) then
         table.insert(toRemove, id)
         if item.isGroup then
           for cid, child in pairs(state.items) do
-            if child.parent == item.name then table.insert(toRemove, cid) end
+            if child.parent == item.name and child.isTemporary == true then table.insert(toRemove, cid) end
           end
         end
       end
@@ -174,11 +203,11 @@ local function installGlobals()
   end
 
   function _G.killTrigger(target)
-    return killItemsByNameOrId(target, "trigger")
+    return killTempItems(target, "trigger")
   end
 
   function _G.killAlias(target)
-    return killItemsByNameOrId(target, "alias")
+    return killTempItems(target, "alias")
   end
 
   function _G.send(cmd, show)

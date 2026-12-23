@@ -86,10 +86,19 @@ table.insert(cases, { name = "perm* contracts: group true, exists number 0, pare
   local item = stub.findItem("arksylab_cmd", "alias")
   eq(item.parent, "")
 
-  assert(killTrigger("arksylab_triggers") == true)
-  eq(exists("arksylab_line", "trigger"), 0, "children removed with group")
-  assert(killAlias("arksylab_cmd") == true)
-  eq(exists("arksylab_cmd", "alias"), 0)
+  -- Mudlet 5.0.1: kill* refuses permanent items; temporary items are killed by name/id.
+  assert(killTrigger("arksylab_triggers") == false, "killTrigger refuses permanent group")
+  eq(exists("arksylab_line", "trigger") > 0, true, "permanent trigger survives killTrigger")
+  assert(killAlias("arksylab_cmd") == false, "killAlias refuses permanent alias")
+  eq(exists("arksylab_cmd", "alias") > 0, true, "permanent alias survives killAlias")
+
+  local ttid = tempRegexTrigger(".*", "return true")
+  local atid = tempAlias("^as", "return true")
+  assert(type(ttid) == "number" and type(atid) == "number")
+  assert(killTrigger(tostring(ttid)) == true)
+  eq(exists(tostring(ttid), "trigger"), 0, "temporary trigger removed")
+  assert(killAlias(tostring(atid)) == true)
+  eq(exists(tostring(atid), "alias"), 0, "temporary alias removed")
 end })
 
 table.insert(cases, { name = "send, sendGMCP pcall safety, echoes and home dir", fn = function(stub)

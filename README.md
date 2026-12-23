@@ -31,8 +31,9 @@ i szyfrem ChaCha20-Poly1305) i podmienia odebrane linie szyfru na czytelny tekst
    Docelowy adres katalogu wydań: `https://github.com/Isithunzi000/arkadia-mudlet-arksylab/releases`
    (pierwsze wydanie `v1.0.0` pojawi się po etapie weryfikacji na Mudlet 5.0.1).
 2. W Mudlet otwórz **Package Manager** i załaduj plik `.mpackage`.
-3. Po załadowaniu wtyczka rejestruje grupę triggerów `arksylab` oraz aliasy `as`, `ash` i `/arksylab`.
-   Wszystkie triggery i aliasy są sprzątane przy przeładowaniu i odinstalowaniu paczki.
+3. Po załadowaniu wtyczka rejestruje jeden tymczasowy trigger wiersza oraz tymczasowe aliasy `as`, `ash` i `/arksylab`.
+   Są to elementy tymczasowe Mudleta: nie są zapisywane do pliku XML profilu i są usuwane przy przeładowaniu,
+   odinstalowaniu paczki oraz wyjściu z klienta, bez tworzenia duplikatów po restarcie profilu.
 
 Ustawienia są zapisywane **osobno dla każdej postaci** (po poznaniu dodatniego `id` postaci z `Char.Info`)
 w plikach `arksylab_char_<id>.lua` bezpośrednio w katalogu profilu Mudlet (`getMudletHomeDir()`).
@@ -138,3 +139,22 @@ python3 scripts/check_hygiene.py
 ```
 
 Zmienne `LUA_BIN` i `NODE_BIN` pozwalają wskazać konkretne binaria interpreterów.
+
+Pokrycie linii wykonywalnych Lua (wymagane 100%, liczone z instrukcji `luac` i haków linii PUC Lua 5.1.5):
+
+```sh
+LUAC_BIN=/sciezka/do/luac LUA_BIN=/sciezka/do/lua5.1 python3 scripts/measure_coverage.py --min 100
+```
+
+Testy natywne na oficjalnym kliencie Mudlet 5.0.1 działają wyłącznie przeciwko lokalnemu serwerowi testowemu
+Telnet/GMCP na `127.0.0.1` (bez serwera gry online i bez kontaktu z katalogami wtyczek; `MUDLET_TEST_MODE=1`
+wyłącza wewnętrzne sprawdzanie aktualizacji klienta). Uruchomienie pod Linuksem:
+
+```sh
+python3 scripts/build_native.py
+python3 scripts/build_mpackage.py
+ARKSYLAB_MUDLET_BINARY=/sciezka/do/mudlet xvfb-run -a python3 tests/native/test_native_mudlet.py
+```
+
+Testy jednostkowe Lua modelują regułę Mudleta 5.0.1, w której `killTrigger` i `killAlias` usuwają wyłącznie
+elementy tymczasowe.

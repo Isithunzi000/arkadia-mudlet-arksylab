@@ -1,13 +1,14 @@
 -- Trigger and alias registration/teardown for ArkSylab Mudlet package.
--- Mudlet 5.0.1 contracts verified on real client (ArkSzept M3):
--- permGroup(name, "trigger") returns true; permRegexTrigger(name, parentName, {pattern}, code);
--- permAlias(name, "" root parent, pcreRegex, code); exists returns number; alias match suppresses
+-- Mudlet 5.0.1 contracts verified in C++ source and on real client:
+-- killTrigger and killAlias only kill TEMPORARY items; perm* items belong to the
+-- profile (survive uninstallPackage and get persisted into profile XML causing
+-- duplicates on reload/restart). Therefore we register temporary items via
+-- tempRegexTrigger(pattern, code) and tempAlias(regex, code) and kill them by
+-- their numeric ids (item name is tostring(id) in C++). Matched alias suppresses
 -- original command send so scripts own sending via send(cmd, false).
 
 local M = {}
 
-M.GROUP_TRIGGER = 'arksylab'
-M.TRIGGER_LINE = 'arksylab_line_all'
 M.TRIGGER_PATTERN = '.*'
 M.TRIGGER_CODE = 'if arksylab and arksylab.onLine then arksylab.onLine(line) end'
 
@@ -29,34 +30,47 @@ M.ALIASES = {
   },
 }
 
+local live = { triggerId = nil, aliasIds = {} }
+
 function M.teardown(env)
   env = env or _G
-  if type(env.killTrigger) == 'function' then
-    pcall(env.killTrigger, M.GROUP_TRIGGER)
-    pcall(env.killTrigger, M.TRIGGER_LINE)
+  if live.triggerId ~= nil and type(env.killTrigger) == 'function' then
+    pcall(env.killTrigger, tostring(live.triggerId))
   end
+  live.triggerId = nil
   if type(env.killAlias) == 'function' then
-    for _, a in ipairs(M.ALIASES) do pcall(env.killAlias, a.name) end
+    for _, id in ipairs(live.aliasIds) do
+      pcall(env.killAlias, tostring(id))
+    end
   end
+  live.aliasIds = {}
   return true
 end
 
 function M.init(env)
   env = env or _G
-  M.teardown(env)
-  if type(env.permGroup) ~= 'function' or type(env.permRegexTrigger) ~= 'function'
-      or type(env.permAlias) ~= 'function' then
+  if type(env.tempRegexTrigger) ~= 'function' or type(env.tempAlias) ~= 'function' then
     return false
   end
-  local okG, gRes = pcall(env.permGroup, M.GROUP_TRIGGER, 'trigger')
-  if not okG or gRes == nil then return false end
-  local okT, tRes = pcall(env.permRegexTrigger, M.TRIGGER_LINE, M.GROUP_TRIGGER, { M.TRIGGER_PATTERN }, M.TRIGGER_CODE)
-  if not okT or tRes == nil then return false end
+  M.teardown(env)
+  local okT, tid = pcall(env.tempRegexTrigger, M.TRIGGER_PATTERN, M.TRIGGER_CODE)
+  if not okT or type(tid) ~= 'number' then
+    return false
+  end
+  live.triggerId = tid
   for _, a in ipairs(M.ALIASES) do
-    local okA, aRes = pcall(env.permAlias, a.name, '', a.regex, a.code)
-    if not okA or aRes == nil then return false end
+    local okA, aid = pcall(env.tempAlias, a.regex, a.code)
+    if not okA or type(aid) ~= 'number' then
+      M.teardown(env)
+      return false
+    end
+    live.aliasIds[#live.aliasIds + 1] = aid
   end
   return true
+end
+
+function M.activeCounts()
+  return { triggers = (live.triggerId ~= nil) and 1 or 0, aliases = #live.aliasIds }
 end
 
 return M
