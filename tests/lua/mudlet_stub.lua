@@ -23,6 +23,17 @@ local function freshState(opts)
     dechoes = {},
     home = opts.home or "/tmp/arksylab_stub_home",
     raiseGmcpError = false,
+    bufferLine = "",
+    selection = nil,
+    lastColoredRange = nil,
+    bufferOps = {},
+    deleteLineCount = 0,
+    downloads = {},
+    installedPkgs = {},
+    uninstalledPkgs = {},
+    removedFiles = {},
+    packageUninstallReturn = true,
+    mudletVersionTooOld = false,
   }
 end
 
@@ -199,6 +210,134 @@ local function installGlobals()
   function _G.getMudletHomeDir()
     return state.home
   end
+
+  -- UTF-16 code-unit length <-> byte offset helpers matching QString/TBuffer indices
+  local function u16Len(str)
+    local n = 0
+    local i = 1
+    local len = #str
+    while i <= len do
+      local b = string.byte(str, i)
+      if b < 0x80 then i = i + 1
+      elseif b < 0xE0 then i = i + 2
+      elseif b < 0xF0 then i = i + 3
+      else i = i + 4; n = n + 1 end
+      n = n + 1
+    end
+    return n
+  end
+
+  local function bytePosForU16(str, targetU16)
+    local u = 0
+    local i = 1
+    local len = #str
+    while i <= len and u < targetU16 do
+      local b = string.byte(str, i)
+      if b < 0x80 then i = i + 1
+      elseif b < 0xE0 then i = i + 2
+      elseif b < 0xF0 then i = i + 3
+      else i = i + 4; u = u + 1 end
+      u = u + 1
+    end
+    return i - 1
+  end
+
+  function _G.selectSection(from, length)
+    state.bufferOps[#state.bufferOps + 1] = { op = "selectSection", from = from, length = length }
+    if type(from) ~= "number" or type(length) ~= "number" or from < 0 or length < 0 then
+      return false
+    end
+    local totalU16 = u16Len(state.bufferLine)
+    if from + length > totalU16 then
+      return false
+    end
+    local bStart = bytePosForU16(state.bufferLine, from) + 1
+    local bEnd = bytePosForU16(state.bufferLine, from + length)
+    state.selection = { from = from, length = length, bStart = bStart, bEnd = bEnd }
+    return true
+  end
+
+  function _G.replace(text)
+    state.bufferOps[#state.bufferOps + 1] = { op = "replace", text = text }
+    if type(text) ~= "string" or not state.selection then return false end
+    local sel = state.selection
+    state.bufferLine = state.bufferLine:sub(1, sel.bStart - 1) .. text .. state.bufferLine:sub(sel.bEnd + 1)
+    return true
+  end
+
+  function _G.setFgColor(r, g, b)
+    state.bufferOps[#state.bufferOps + 1] = { op = "setFgColor", r = r, g = g, b = b }
+    assert(type(r) == "number" and type(g) == "number" and type(b) == "number", "setFgColor expects numbers")
+    if state.selection then
+      state.lastColoredRange = {
+        from = state.selection.from, length = state.selection.length,
+        hex = string.format("#%02x%02x%02x", r, g, b), r = r, g = g, b = b,
+      }
+    end
+    return true
+  end
+
+  function _G.deselect()
+    state.bufferOps[#state.bufferOps + 1] = { op = "deselect" }
+    state.selection = nil
+    return true
+  end
+
+  function _G.deleteLine()
+    state.deleteLineCount = state.deleteLineCount + 1
+    state.bufferOps[#state.bufferOps + 1] = { op = "deleteLine" }
+    return true
+  end
+
+  function _G.downloadFile(path, url)
+    state.downloads[#state.downloads + 1] = { path = path, url = url }
+    return true
+  end
+
+  function _G.uninstallPackage(name)
+    state.uninstalledPkgs[#state.uninstalledPkgs + 1] = name
+    if state.packageUninstallReturn == false then return nil end
+    return true
+  end
+
+  function _G.installPackage(path)
+    state.installedPkgs[#state.installedPkgs + 1] = path
+    return true
+  end
+
+  function _G.mudletOlderThan(maj, min)
+    return state.mudletVersionTooOld == true
+  end
+
+  function _G.json_to_value(str)
+    local json = require("json_helper")
+    local v = json.decode(str)
+    return v
+  end
+
+  _G.yajl = _G.yajl or {}
+  _G.yajl.to_value = function(str) return _G.json_to_value(str) end
+end
+
+function M.setBufferLine(text)
+  state.bufferLine = tostring(text)
+  state.selection = nil
+  state.lastColoredRange = nil
+end
+
+function M.clearBufferOps()
+  for i = #state.bufferOps, 1, -1 do state.bufferOps[i] = nil end
+end
+
+function M.simulateDownload(path, content)
+  local f = assert(io.open(path, "wb"), "cannot write simulated download: " .. tostring(path))
+  f:write(content or "")
+  f:close()
+  M.fireEvent("sysDownloadDone", path)
+end
+
+function M.simulateDownloadError(path)
+  M.fireEvent("sysDownloadError", path or "")
 end
 
 function M.reset(opts)
