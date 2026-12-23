@@ -14,4 +14,10 @@ return {
   "test_detect",
   "test_codec",
   "test_utf8",
+  "test_messages",
+  "test_commands",
+  "test_profile",
+  "test_sendcheck",
+  "test_width",
+  "test_dialect_marker_echo",
 }
