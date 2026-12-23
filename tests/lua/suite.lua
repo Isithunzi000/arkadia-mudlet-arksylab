@@ -11,4 +11,7 @@ return {
   "test_syllables",
   "test_crypto",
   "test_frame",
+  "test_detect",
+  "test_codec",
+  "test_utf8",
 }
