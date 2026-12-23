@@ -4,4 +4,7 @@ return {
   "test_sha256",
   "test_safedata",
   "test_native_kdf",
+  "test_scrypt_lua",
+  "test_kdf_manager",
+  "test_store_keyring",
 }
