@@ -7,4 +7,5 @@ return {
   "test_scrypt_lua",
   "test_kdf_manager",
   "test_store_keyring",
+  "test_json_helper",
 }

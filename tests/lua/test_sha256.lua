@@ -32,4 +32,14 @@ return {
     assert(#sha256.hashHex("test") == 64)
     assert(sha256.hashHex("test"):match("^[0-9a-f]+$") ~= nil)
   end },
+  { name = "hashBytes returns 32 raw binary bytes matching hashHex", fn = function()
+    local h = require("test_helpers")
+    h.eq(type(sha256.hashBytes), "function")
+    for _, msg in ipairs({ "", "abc", "message digest", string.rep(string.char(0, 128, 255), 100) }) do
+      local raw = sha256.hashBytes(msg)
+      assert(type(raw) == "string" and #raw == 32, "hashBytes must return a 32-byte string")
+      h.eq(h.binToHex(raw), sha256.hashHex(msg))
+    end
+    h.eq(h.binToHex(sha256.hashBytes("")), "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")
+  end },
 }

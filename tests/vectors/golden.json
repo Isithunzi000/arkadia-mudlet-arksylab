@@ -1,0 +1,930 @@
+{
+ "schemaVersion": 1,
+ "rngSeed": 1592639710,
+ "passphrase": "vector-passphrase",
+ "vectors": [
+  {
+   "dialect": "human",
+   "dialectId": 0,
+   "mode": "open",
+   "label": "empty",
+   "contentHex": "",
+   "frameHex": "10000100",
+   "wire": "bubababe bago"
+  },
+  {
+   "dialect": "human",
+   "dialectId": 0,
+   "mode": "open",
+   "label": "one-a",
+   "contentHex": "61",
+   "frameHex": "1000026120",
+   "wire": "bubababi lakabo"
+  },
+  {
+   "dialect": "human",
+   "dialectId": 0,
+   "mode": "open",
+   "label": "two-ab",
+   "contentHex": "6162",
+   "frameHex": "1000036162c9",
+   "wire": "bubababo lakudydo"
+  },
+  {
+   "dialect": "human",
+   "dialectId": 0,
+   "mode": "open",
+   "label": "three-abc",
+   "contentHex": "616263",
+   "frameHex": "1000046162635f",
+   "wire": "bubababu lakudomy kyty"
+  },
+  {
+   "dialect": "human",
+   "dialectId": 0,
+   "mode": "open",
+   "label": "four-abcd",
+   "contentHex": "61626364",
+   "frameHex": "10000561626364a1",
+   "wire": "bubababy lakudomy ledude"
+  },
+  {
+   "dialect": "human",
+   "dialectId": 0,
+   "mode": "open",
+   "label": "five-abcde",
+   "contentHex": "6162636465",
+   "frameHex": "100006616263646552",
+   "wire": "bubabada lakudomy ledakoka"
+  },
+  {
+   "dialect": "human",
+   "dialectId": 0,
+   "mode": "open",
+   "label": "hundred-pattern",
+   "contentHex": "0726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504",
+   "frameHex": "1000650726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504e5",
+   "wire": "bubabene beroleby ledigimu remaboty demysalu masypesy segoluku gekogyru napidegu teresopu kedapydu pelumyno bemukobu lasodumo regetytu dekerilo manyniso satylako gebygero nalobogo temirypo kasepedo pegameni bekagybo lanudami ratoteto debopuli malemusi sarakiki gasadori nadutygi tegurepi kaninidi nytilone begiky"
+  },
+  {
+   "dialect": "human",
+   "dialectId": 0,
+   "mode": "keyed",
+   "label": "empty",
+   "contentHex": "",
+   "nonceHex": "05498a58e509ff8ca290d197",
+   "frameHex": "11001c05498a58e509ff8ca290d197aa5fd30c2a7fe107d111f89fbe322ae9",
+   "wire": "bugubalu bekinidu kugikido tysoromu nagedaky penetyke bobinyty sogumegy bumemume ramydipe tame"
+  },
+  {
+   "dialect": "human",
+   "dialectId": 0,
+   "mode": "keyed",
+   "label": "one-a",
+   "contentHex": "61",
+   "nonceHex": "24484f1734d9e53e87e41aa0",
+   "frameHex": "11001d24484f1734d9e53e87e41aa0637c0b1881d3574063abdedbfcfdad321d",
+   "wire": "bugubaly dobumogo byrukele syketade sybepemi lasiredy dadideke korybemy petotelo tygosepu gamosi"
+  },
+  {
+   "dialect": "human",
+   "dialectId": 0,
+   "mode": "keyed",
+   "label": "short",
+   "contentHex": "776961646f6d6f7363",
+   "nonceHex": "98b2594e70dc58c2a1c6843b",
+   "frameHex": "11002598b2594e70dc58c2a1c6843b58efe10c22bfb1baac111e2a2fb4b4e12655afef1dfcb568d8",
+   "wire": "bugubane nidydole kenobolu kugadumo rinugute kugitymo bobiduty polopepo bugysope dytekary sokaleko pitutily tydykonu sego"
+  },
+  {
+   "dialect": "human",
+   "dialectId": 0,
+   "mode": "keyed",
+   "label": "sentence",
+   "contentHex": "73706f746b616a6d7920736965206a7574726f",
+   "nonceHex": "b9b39c01a10c427084b24f0c",
+   "frameHex": "11002fb9b39c01a10c427084b24f0c2517630e51985b0f4ba48659e93450b0dddc68467df9d79a2eff8f33e845934d02367a",
+   "wire": "bugubara pylogilu balibuga gunobibu ponatiga dogylymy bonedala kuretody nydilele takegygu pogesilu libuleto tulymali dyratugo gatumoby naryrybi genopi"
+  },
+  {
+   "dialect": "human",
+   "dialectId": 0,
+   "mode": "keyed",
+   "label": "hundred-pattern",
+   "contentHex": "0726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504",
+   "nonceHex": "dab0db486aff01748bfd4e06",
+   "frameHex": "110080dab0db486aff01748bfd4e067ebc2e2afa6288ed8daefdf0ae2113bde2afef98c50dd5507b4b0d2c947b141719ea480f291a8e1809507cbb5c8114331d3336f75d53893693a4ac6a6b5bd8a267348d8c555e55aeb0c2f23cf8fd6107389fff9adc7696cc5bf974ba6f413bb0a2e8dc3cdbaeed2030a43498fa9ad6659190c3dd",
+   "wire": "bugubiba sepibolo kadapity bakykady tykisoda mepirepy duranymu mugisege pirasire pimubuke ramadura tesymyby bolykogu marypoge dydogyte bybelule tanamigo dugypegi dabanegu medypulu migyguru dekegase tosasake mukelike nyduripe lisarala nunilury mylariko kynekupy pogadyro gogomyto laguluso notytuli sideliku rubyrasy lydynyra gukepyre nupymylu gogepypy tekabare nybokala tunypiku leledagu retosi"
+  },
+  {
+   "dialect": "elf",
+   "dialectId": 1,
+   "mode": "open",
+   "label": "empty",
+   "contentHex": "",
+   "frameHex": "12000100",
+   "wire": "funofafe fajo"
+  },
+  {
+   "dialect": "elf",
+   "dialectId": 1,
+   "mode": "open",
+   "label": "one-a",
+   "contentHex": "61",
+   "frameHex": "1200026120",
+   "wire": "funofafi melefo"
+  },
+  {
+   "dialect": "elf",
+   "dialectId": 1,
+   "mode": "open",
+   "label": "two-ab",
+   "contentHex": "6162",
+   "frameHex": "1200036162c9",
+   "wire": "funofafo melyhyho"
+  },
+  {
+   "dialect": "elf",
+   "dialectId": 1,
+   "mode": "open",
+   "label": "three-abc",
+   "contentHex": "616263",
+   "frameHex": "1200046162635f",
+   "wire": "funofafu melyhora mazu"
+  },
+  {
+   "dialect": "elf",
+   "dialectId": 1,
+   "mode": "open",
+   "label": "four-abcd",
+   "contentHex": "61626364",
+   "frameHex": "12000561626364a1",
+   "wire": "funofafy melyhora mihuhe"
+  },
+  {
+   "dialect": "elf",
+   "dialectId": 1,
+   "mode": "open",
+   "label": "five-abcde",
+   "contentHex": "6162636465",
+   "frameHex": "120006616263646552",
+   "wire": "funofaha melyhora mihalule"
+  },
+  {
+   "dialect": "elf",
+   "dialectId": 1,
+   "mode": "open",
+   "label": "hundred-pattern",
+   "contentHex": "0726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504",
+   "frameHex": "1200650726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504e5",
+   "wire": "funoferi fevomify mihijiny venefozu herawamy newusewu wejomyly jelulavu resiheju zavewosu lihasyhu semyraru fenylufu mewohunu vejezuzo helivimu nesarowo wazumelu jefyjevo remufojo zanovyso leweseho sejaniro felelafo meryhano vazizazi hefosumo neminywi wavalolo jawahovi rehuzuji zajuvesi lerorohi sazemuri fejima"
+  },
+  {
+   "dialect": "elf",
+   "dialectId": 1,
+   "mode": "keyed",
+   "label": "empty",
+   "contentHex": "",
+   "nonceHex": "da80bbb807a2d914532bcb6d",
+   "frameHex": "13001cda80bbb807a2d914532bcb6dc53681878cf912b095160ca7450ec7e3",
+   "wire": "fuvefamy weryfiza syfaneny welalali huzesusu vilimofe nuwovuwu fusifilu fynovoru lajuzahe wozu"
+  },
+  {
+   "dialect": "elf",
+   "dialectId": 1,
+   "mode": "keyed",
+   "label": "one-a",
+   "contentHex": "61",
+   "nonceHex": "3d87f8fdf8366343fc213689",
+   "frameHex": "13001d3d87f8fdf8366343fc21368962e95debe06fee4cb1dfb94529bfcada4d",
+   "wire": "fuvefana jomeniwo zuninowe mevyjoze hilimoho mesyrina wyzofeva zarevovi wizarify humuzuhu werewi"
+  },
+  {
+   "dialect": "elf",
+   "dialectId": 1,
+   "mode": "keyed",
+   "label": "short",
+   "contentHex": "776961646f6d6f7363",
+   "nonceHex": "1c863db229e679f1d955fdbe",
+   "frameHex": "1300251c863db229e679f1d955fdbecf0785fb2b8d9b84211f75086be16909611de80e16b556aa7e",
+   "wire": "fuvefari hehimezi sonyruro nenihemi luniwezo vuvenefy zovosyje rowojunu hewilohi mozofysa filyfuna wyfawoly sulumose niva"
+  },
+  {
+   "dialect": "elf",
+   "dialectId": 1,
+   "mode": "keyed",
+   "label": "sentence",
+   "contentHex": "73706f746b616a6d7920736965206a7574726f",
+   "nonceHex": "7f857afbe2153af5d61afcb4",
+   "frameHex": "13002f7f857afbe2153af5d61afcb4e405d52b18da740dce600e6ffa508fdefda764f06e24074ffb2b36f1091b60c2e3f54e",
+   "wire": "fuvefava niwoluwy zozohilu jivamaly havavovy wufamalu huviramo nafawiji mefawuva zorifijo wivaweru mijofesy hofanajo zovosowe zejuremu mejahyra ziloza"
+  },
+  {
+   "dialect": "elf",
+   "dialectId": 1,
+   "mode": "keyed",
+   "label": "hundred-pattern",
+   "contentHex": "0726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504",
+   "nonceHex": "5e84bfb433c52047f36e3783",
+   "frameHex": "1300805e84bfb433c52047f36e378391982c29f7e88a22c3c1e5d6498104c33bcc3ce5a7cfa54e691c0b8deaf08a671895af0f8ec5b67e2f596919de3c15fe83ad84681b9c6afdba03d283edacbd9a97970179badf25ebf5a50f4432bbc2d654688384f674344e5c9c6575fab7ec1447f6c811f72193c2a9d789b7a0c763ffd851b0b2",
+   "wire": "fuvefifa marylezu sufojofy hifunivu muranefo reminoso huniniry nynyhyfo venemaly lemefufu vevuvaja jojilyru vuwyluji molavehy ranesive nyromyme rimozejo rasolywe ninyzimi molarune jofemazo nowywefu mofesymy movawewy fazihufo zamovozi rosanema famarowy wivomasi zimolojo lafohuza vesumilo mohijifu zirujuvy lirivomy mimamawy suzovelo lazumuhi funimynu rezehusa waworowi ryjanara zuzinula sohyhy"
+  },
+  {
+   "dialect": "gnome",
+   "dialectId": 2,
+   "mode": "open",
+   "label": "empty",
+   "contentHex": "",
+   "frameHex": "14000100",
+   "wire": "dydadade dako"
+  },
+  {
+   "dialect": "gnome",
+   "dialectId": 2,
+   "mode": "open",
+   "label": "one-a",
+   "contentHex": "61",
+   "frameHex": "1400026120",
+   "wire": "dydadadi malado"
+  },
+  {
+   "dialect": "gnome",
+   "dialectId": 2,
+   "mode": "open",
+   "label": "two-ab",
+   "contentHex": "6162",
+   "frameHex": "1400036162c9",
+   "wire": "dydadado malugygo"
+  },
+  {
+   "dialect": "gnome",
+   "dialectId": 2,
+   "mode": "open",
+   "label": "three-abc",
+   "contentHex": "616263",
+   "frameHex": "1400046162635f",
+   "wire": "dydadadu malugony lyzy"
+  },
+  {
+   "dialect": "gnome",
+   "dialectId": 2,
+   "mode": "open",
+   "label": "four-abcd",
+   "contentHex": "61626364",
+   "frameHex": "14000561626364a1",
+   "wire": "dydadady malugony meguge"
+  },
+  {
+   "dialect": "gnome",
+   "dialectId": 2,
+   "mode": "open",
+   "label": "five-abcde",
+   "contentHex": "6162636465",
+   "frameHex": "140006616263646552",
+   "wire": "dydadaga malugony megalola"
+  },
+  {
+   "dialect": "gnome",
+   "dialectId": 2,
+   "mode": "open",
+   "label": "hundred-pattern",
+   "contentHex": "0726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504",
+   "frameHex": "1400650726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504e5",
+   "wire": "dydadepi desomedy megikinu senadozy genytemu natyrety tikomulu kelokysy perigeku zeseturu legarygu remunypu denulodu matuguno sekezyzu gelesimo narapotu tezymalo kedykeso pemodoko zenitaro latirego rekanepo delakydo mapygani sazozezo gedorumi namenuto tesalili kategosi peguzyki zekuseri lapopogi razimopi dekily"
+  },
+  {
+   "dialect": "gnome",
+   "dialectId": 2,
+   "mode": "keyed",
+   "label": "empty",
+   "contentHex": "",
+   "nonceHex": "b1baf57e6d918794a28adba8",
+   "frameHex": "15001cb1baf57e6d918794a28adba893b7f38d1dab91198942192a777f6e8f",
+   "wire": "dykudamu romorite nepotiky notylanu nururypy pezenesy nykytiri pekypogo kunopere mytozory nyzy"
+  },
+  {
+   "dialect": "gnome",
+   "dialectId": 2,
+   "mode": "keyed",
+   "label": "one-a",
+   "contentHex": "61",
+   "nonceHex": "90bb3031bc419d2687fe109f",
+   "frameHex": "15001d90bb3031bc419d2687fe109f98d5e51c5f56fcc7e7985ace35f53c1d9b",
+   "wire": "dykudamy pegyrose kamoside pulamige zynodine pokelypi gedyzolu zykanepu podyriki kenelizi gemesa"
+  },
+  {
+   "dialect": "gnome",
+   "dialectId": 2,
+   "mode": "keyed",
+   "label": "short",
+   "contentHex": "776961646f6d6f7363",
+   "nonceHex": "f3b8777877b2de2288b11195",
+   "frameHex": "150025f3b8777877b2de2288b11195fa57c3b5f849e1cd5d852e4d55b610960172d872b17d3acaae",
+   "wire": "dykudapi zizenoto nagenaso tonugugi rokygalo zupinedo runenogo tumutemy nolatyke lomomaku pinidyso tigegusi nelerigu risa"
+  },
+  {
+   "dialect": "gnome",
+   "dialectId": 2,
+   "mode": "keyed",
+   "label": "sentence",
+   "contentHex": "73706f746b616a6d7920736965206a7574726f",
+   "nonceHex": "d2b9b237a662c490adc5daa2",
+   "frameHex": "15002fd2b9b237a662c490adc5daa2fbf4513deb51cf428820ce36f01304e06edbf51e4a7066cd21bba8e73e3e31693dfc1d",
+   "wire": "dykudasa tariposo kezamenu sigodiru simyrenu zuzykyky konaruky sytagugi gikatuti zidekadu tugazemo zokytygu mugamoke gimorypy tysytuzu kalupezo zydeto"
+  },
+  {
+   "dialect": "gnome",
+   "dialectId": 2,
+   "mode": "keyed",
+   "label": "hundred-pattern",
+   "contentHex": "0726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504",
+   "nonceHex": "35bef17259f67ec702cf2746",
+   "frameHex": "15008035bef17259f67ec702cf2746ec2730b70c851bd55da81288220e02fde6ab36ace7dc9caa0d07eb2cebc058b70f91df850c1c0b9a84a6314964578531a647703f2d6f143a45e02e9fe4d5174f648d88be73bc6629aa960dbd3cf5aa71f5fe319f74bf5b919a9a3c95c3094ddf84bb00121ba1bb2d2acfe1d035f6548bba99285b",
+   "wire": "dykudida kemozesi mupiputi neromudi sysomyga zedimuse rusesody gazolomy redegugi ginitudi zynamiri keresypu togosore dokuneri gykisada lugymuko pemyzudy dodesegy popylapo kalipipe lotulisi rapemyse kosotesa dydorady tudizane tykelily letilake nugytysy sagamara reramake salesyte repugete zynygane mygyzomo pemeremi kogolydo dilitone nogyroda dunoryno rysotare syzugeku kenemeli nuzereme gudysa"
+  },
+  {
+   "dialect": "dwarf",
+   "dialectId": 3,
+   "mode": "open",
+   "label": "empty",
+   "contentHex": "",
+   "frameHex": "16000100",
+   "wire": "bymobabe bago"
+  },
+  {
+   "dialect": "dwarf",
+   "dialectId": 3,
+   "mode": "open",
+   "label": "one-a",
+   "contentHex": "61",
+   "frameHex": "1600026120",
+   "wire": "bymobabi kehabo"
+  },
+  {
+   "dialect": "dwarf",
+   "dialectId": 3,
+   "mode": "open",
+   "label": "two-ab",
+   "contentHex": "6162",
+   "frameHex": "1600036162c9",
+   "wire": "bymobabo kehudydo"
+  },
+  {
+   "dialect": "dwarf",
+   "dialectId": 3,
+   "mode": "open",
+   "label": "three-abc",
+   "contentHex": "616263",
+   "frameHex": "1600046162635f",
+   "wire": "bymobabu kehudona kazy"
+  },
+  {
+   "dialect": "dwarf",
+   "dialectId": 3,
+   "mode": "open",
+   "label": "four-abcd",
+   "contentHex": "61626364",
+   "frameHex": "16000561626364a1",
+   "wire": "bymobaby kehudona kidude"
+  },
+  {
+   "dialect": "dwarf",
+   "dialectId": 3,
+   "mode": "open",
+   "label": "five-abcde",
+   "contentHex": "6162636465",
+   "frameHex": "160006616263646552",
+   "wire": "bymobada kehudona kidahoha"
+  },
+  {
+   "dialect": "dwarf",
+   "dialectId": 3,
+   "mode": "open",
+   "label": "hundred-pattern",
+   "contentHex": "0726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504",
+   "frameHex": "1600650726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504e5",
+   "wire": "bymobeni berukiby kidigimy rimebozy denateky metypity tigokyhu gehogyry nepodegu zeritupy hedaradu pikynanu bemyhobu ketudumu rigezyzu deheroku mepenotu tezykeho gebygeru nekubogo zemotapu hatipido pigamino behagybo kenydamo rezozezo debopyko mekimyto terehihi gatedoro neduzygi zeguripo hanonodi pezikuni begika"
+  },
+  {
+   "dialect": "dwarf",
+   "dialectId": 3,
+   "mode": "keyed",
+   "label": "empty",
+   "contentHex": "",
+   "nonceHex": "fb96161461d82a6ca063f298",
+   "frameHex": "17001cfb96161461d82a6ca063f298e9e193577b007dbd01a2f18a74a1a38f",
+   "wire": "byribaky zutykehu bydadeke dunorumo kezyduke zamedahe hotopuba mikutabe nyredadu madudana nazy"
+  },
+  {
+   "dialect": "dwarf",
+   "dialectId": 3,
+   "mode": "keyed",
+   "label": "one-a",
+   "contentHex": "61",
+   "nonceHex": "9895515daa2b6968af2cf392",
+   "frameHex": "17001d9895515daa2b6968af2cf392c3ae365394df0305a05a694f5c8760f24a",
+   "wire": "byribama nodohogy kakonypo kohumyre dygogiha rizatuti hityhemi barihumo hunonigo kadimamo zinepo"
+  },
+  {
+   "dialect": "dwarf",
+   "dialectId": 3,
+   "mode": "keyed",
+   "label": "short",
+   "contentHex": "776961646f6d6f7363",
+   "nonceHex": "b99494127bfb73da8a5838a5",
+   "frameHex": "170025b99494127bfb73da8a5838a596bc1ca0e2139e31865d2ea705a8172fa797d2a00a046c1543",
+   "wire": "byribani rakihahi bunureze kyzopidu hubomyni niporiky nygidihe nunadada kahazanu bekomoka dyzameka tapibadu bedariho guzy"
+  },
+  {
+   "dialect": "dwarf",
+   "dialectId": 3,
+   "mode": "keyed",
+   "label": "sentence",
+   "contentHex": "73706f746b616a6d7920736965206a7574726f",
+   "nonceHex": "67c82af76d67b3e9e79316bf",
+   "frameHex": "17002f67c82af76d67b3e9e79316bff304c4f015a01b9f84c80abdf1e45ec675394c8d0c26b737005ef07e949c6da9043c4d",
+   "wire": "byribare kizimopi zotitenu puzununu nerokozy zirihebu zibehumo datyzubu rubapizo zimegyme ronuhity heditaga dopokyto babyzeri mipehaky kukonebu gobuto"
+  },
+  {
+   "dialect": "dwarf",
+   "dialectId": 3,
+   "mode": "keyed",
+   "label": "hundred-pattern",
+   "contentHex": "0726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504",
+   "nonceHex": "46c9efb8bcb7a95bc2e7dd88",
+   "frameHex": "17008046c9efb8bcb7a95bc2e7dd887361f12e46e1a6e726669fa1ca2028e72fb4bc6400290517c8daef94d3a15a1b5e7d943779bbb01101e4566734b15479113aaaafe455f87a3f09ba6783974dcb2127caec6d41c7b810e5fbac52f4f8e24951416bfef33813ae4143b128f227d5c855c81fdc4941c9139408cfbeba0209a4db2ddb",
+   "wire": "byribiba gypunure radyruto pihorebi tyzotidi kytidero dynekumu perakyno kipezumu rumybany tyruzuta redaguba duguhika rugepore nigegimu humupyme mikiguto mekurari bugudene honokyta puhogyty buhepipi pozugyho zudenyzy bikupenu motymage rurubunu ruraropy gukymetu bugikaze pobydyta zugidodo hihibypo zyregatu buzatybe guzebuny zimymiho rubykadi dezorodo gukynehe nibanago reponybi bikoheku dymare"
+  },
+  {
+   "dialect": "halfelf",
+   "dialectId": 4,
+   "mode": "open",
+   "label": "empty",
+   "contentHex": "",
+   "frameHex": "18000100",
+   "wire": "dabababe bago"
+  },
+  {
+   "dialect": "halfelf",
+   "dialectId": 4,
+   "mode": "open",
+   "label": "one-a",
+   "contentHex": "61",
+   "frameHex": "1800026120",
+   "wire": "dabababi lakabo"
+  },
+  {
+   "dialect": "halfelf",
+   "dialectId": 4,
+   "mode": "open",
+   "label": "two-ab",
+   "contentHex": "6162",
+   "frameHex": "1800036162c9",
+   "wire": "dabababo lakudydo"
+  },
+  {
+   "dialect": "halfelf",
+   "dialectId": 4,
+   "mode": "open",
+   "label": "three-abc",
+   "contentHex": "616263",
+   "frameHex": "1800046162635f",
+   "wire": "dabababu lakudomy kywu"
+  },
+  {
+   "dialect": "halfelf",
+   "dialectId": 4,
+   "mode": "open",
+   "label": "four-abcd",
+   "contentHex": "61626364",
+   "frameHex": "18000561626364a1",
+   "wire": "dabababy lakudomy ledude"
+  },
+  {
+   "dialect": "halfelf",
+   "dialectId": 4,
+   "mode": "open",
+   "label": "five-abcde",
+   "contentHex": "6162636465",
+   "frameHex": "180006616263646552",
+   "wire": "dababada lakudomy ledakoka"
+  },
+  {
+   "dialect": "halfelf",
+   "dialectId": 4,
+   "mode": "open",
+   "label": "hundred-pattern",
+   "contentHex": "0726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504",
+   "frameHex": "1800650726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504e5",
+   "wire": "dababene besileby ledigimu samabowu demytalu maturatu tegoluku gekogyso naredegu wasatoro kedarudu ralumyno bemukobu latodumo sagewuwo dekeselo manynito tawulako gebygesi nalobogo wamisyri katerado ragameni bekagybo lanudami rywiwawi deboroli malemuti tarykiki gatadose naduwugi wagusare kaninidi nywelone begiky"
+  },
+  {
+   "dialect": "halfelf",
+   "dialectId": 4,
+   "mode": "keyed",
+   "label": "empty",
+   "contentHex": "",
+   "nonceHex": "25fb88045a880b0cc1a36dc2",
+   "frameHex": "19001c25fb88045a880b0cc1a36dc22edf4154e7d7e21b465ab5a7182aa15b",
+   "wire": "dagubalu domerudi bebyradi bisasobe nutetibi dyrowibe kogimeky tomoroda kurekuno dabiramo kuwu"
+  },
+  {
+   "dialect": "halfelf",
+   "dialectId": 4,
+   "mode": "keyed",
+   "label": "one-a",
+   "contentHex": "61",
+   "nonceHex": "04fa4d4b8b5811bee4d7a6f5",
+   "frameHex": "19001d04fa4d4b8b5811bee4d7a6f553c48b04359c23d7b0b17ddaaacf27e23e",
+   "wire": "dagubaly begonyge katorola bulowana tatylota kiwekady bebokulu diwimasa rikytili rariweno tomywa"
+  },
+  {
+   "dialect": "halfelf",
+   "dialectId": 4,
+   "mode": "keyed",
+   "label": "short",
+   "contentHex": "776961646f6d6f7363",
+   "nonceHex": "e3fd0e0e74ccabe94bdd5b11",
+   "frameHex": "190025e3fd0e0e74ccabe94bdd5b11ed394b747b73f32e0c2302fe8dc92f631e20778e070bf84b7a",
+   "wire": "dagubane towusygi bonokega rawonedy tikorigy wakenedy lyderoso wesitoga disadywo mylunary lasetomi lytotode biwumody mary"
+  },
+  {
+   "dialect": "halfelf",
+   "dialectId": 4,
+   "mode": "keyed",
+   "label": "sentence",
+   "contentHex": "73706f746b616a6d7920736965206a7574726f",
+   "nonceHex": "c2fccb41a51cb15b6ea99026",
+   "frameHex": "19002fc2fccb41a51cb15b6ea99026df217e986c421e53210e3580a8154ee20a9af76202dfdba8b4c8e6ac4b06d9a6ac9884",
+   "wire": "dagubary sarysody gulikilu rikororu ralebani tisibywo nidasebi denegamo bomykuba rabekogi tomirali witedibi tiwirunu rogamyni reburida teliliri nidike"
+  },
+  {
+   "dialect": "halfelf",
+   "dialectId": 4,
+   "mode": "keyed",
+   "label": "hundred-pattern",
+   "contentHex": "0726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504",
+   "nonceHex": "a1ff8c086eeff25f61e6912c",
+   "frameHex": "190080a1ff8c086eeff25f61e6912cc8b2900a5515075cdfa4b501b67b78363c42a9caf2e2b19eaf32154a584787f10c08e182a2874ab50c72763a2f17130f94358386fa5ba0dc87eecd08ec64c42c3d4156b0482cb8fe5bffbfc0c8930b66927e8c129cb7facf10dfc73dd47b256d41c1d45f5f5d7f1fd5488bbd431b358d7ad3b84e",
+   "wire": "dagubiba numewoga bidawary wenewimo tunyburi sidydugu binekiko betasome nydykibe ronoroto gemysebi raluresi toredama resodiko kanemode mowubuga bigidabi nunulydu rogusesi lymynury bysegago nebokubo morynylo nugeside warisydi wadakebu dybotabe korebedi dydymywo kuwuwowu sagamuke bitelika menusaka nodymety sosebome sesotiki masikoro guludeki kytawily mesewuko kadiruwi guserita mykyreke rubuwa"
+  },
+  {
+   "dialect": "ogre",
+   "dialectId": 5,
+   "mode": "open",
+   "label": "empty",
+   "contentHex": "",
+   "frameHex": "1a000100",
+   "wire": "damobabe bagu"
+  },
+  {
+   "dialect": "ogre",
+   "dialectId": 5,
+   "mode": "open",
+   "label": "one-a",
+   "contentHex": "61",
+   "frameHex": "1a00026120",
+   "wire": "damobabi kehebo"
+  },
+  {
+   "dialect": "ogre",
+   "dialectId": 5,
+   "mode": "open",
+   "label": "two-ab",
+   "contentHex": "6162",
+   "frameHex": "1a00036162c9",
+   "wire": "damobabo kehygado"
+  },
+  {
+   "dialect": "ogre",
+   "dialectId": 5,
+   "mode": "open",
+   "label": "three-abc",
+   "contentHex": "616263",
+   "frameHex": "1a00046162635f",
+   "wire": "damobabu kehydona kazy"
+  },
+  {
+   "dialect": "ogre",
+   "dialectId": 5,
+   "mode": "open",
+   "label": "four-abcd",
+   "contentHex": "61626364",
+   "frameHex": "1a000561626364a1",
+   "wire": "damobaby kehydona kidyde"
+  },
+  {
+   "dialect": "ogre",
+   "dialectId": 5,
+   "mode": "open",
+   "label": "five-abcde",
+   "contentHex": "6162636465",
+   "frameHex": "1a0006616263646552",
+   "wire": "damobada kehydona kidahuhe"
+  },
+  {
+   "dialect": "ogre",
+   "dialectId": 5,
+   "mode": "open",
+   "label": "hundred-pattern",
+   "contentHex": "0726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504",
+   "frameHex": "1a00650726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504e5",
+   "wire": "damobeni berukiby kidigomy rimebozy denateky metypity tigukyhy gihuhary nepodegy zeritupy hidarady pikynanu bemyhubu ketudymu rigizyzu dehiroku mepenotu tezykehu gibygiru nekubogu zemotapu hetipido pigemino behehabo kenydamo rezozezo debopyko mekimyto terehoho getedoro nedyzygo zegyripo henonodi pezikuni begoka"
+  },
+  {
+   "dialect": "ogre",
+   "dialectId": 5,
+   "mode": "keyed",
+   "label": "empty",
+   "contentHex": "",
+   "nonceHex": "a1cfecf803b22a3fb9301447",
+   "frameHex": "1b001ca1cfecf803b22a3fb9301447a95bdc854d9a6660559d41e2c3446b99",
+   "wire": "daribaky nykyzypu zubagoru dynazuty gebehade pihureky muhotiko kinobehu nuhodemy ritahapo nomi"
+  },
+  {
+   "dialect": "ogre",
+   "dialectId": 5,
+   "mode": "keyed",
+   "label": "one-a",
+   "contentHex": "61",
+   "nonceHex": "4ec086c7702a6cbfe4df492c",
+   "frameHex": "1b001d4ec086c7702a6cbfe4df492c9609a388e2523d47ff86ac547bfd195b3c",
+   "wire": "daribama hipubida rotobapi kugazyne totanepu nimonona mygodohe guhomizy mupiroho mezytaki hyryry"
+  },
+  {
+   "dialect": "ogre",
+   "dialectId": 5,
+   "mode": "keyed",
+   "label": "short",
+   "contentHex": "776961646f6d6f7363",
+   "nonceHex": "6fc14388a1fa760dc1ab821b",
+   "frameHex": "1b00256fc14388a1fa760dc1ab821b967bc6a0d321ff62a9eeb8996df6af17feb389073b82a05795",
+   "wire": "daribani kuzibybo mydydeza mamotobe pitudiku ninureda nygigemu zytidype zepomyki kumikore byzyzary mygykyze mopibeka nimi"
+  },
+  {
+   "dialect": "ogre",
+   "dialectId": 5,
+   "mode": "keyed",
+   "label": "sentence",
+   "contentHex": "73706f746b616a6d7920736965206a7574726f",
+   "nonceHex": "0cc204c16a093509cee48311",
+   "frameHex": "1b002f0cc204c16a093509cee48311763b036a2df3fcb1fb4c829b94b428f9144ee8bce720f7f2b5bb80f29a6b360f82eb1c",
+   "wire": "daribare bogedibu rihynydo gigynugo tydigeha manapubo komytory zygadeze hididyku nigagyny zuhahago zagarynu digumiru pykuraba zipepepo gimozubi zarory"
+  },
+  {
+   "dialect": "ogre",
+   "dialectId": 5,
+   "mode": "keyed",
+   "label": "hundred-pattern",
+   "contentHex": "0726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504",
+   "nonceHex": "2dc3c18ebbd92fbbeb904826",
+   "frameHex": "1b00802dc3c18ebbd92fbbeb90482613689352a1db215baa98bddf65bf215c4a6f632899f0cb58e062b291a1c41e32d345d5d28ba4f4169c80f3af84d5c35568d60995ce439a14054b7cf79278ea591d962225f6adb770a90d2332088a9c6b242b49b908e8695d2113bfdb240d40e0c4fb69f8b5d9be69f99bcf5da6383237006ab663",
+   "wire": "daribiba gakygube naporeki gazerepo nebumono butimyhi hopideku dihurapi nogatomi kikuzimu kabupere kerumyki zigepyke tudadyru nekodebu denagahi hamakahe myzahita byperuba zizazubu tekygihu kogikedo nikytybo nomugyby hetoryto nenunapi hyhatihy dimykati pokumari pigytana gemomydy nudapune dytanoty bigomupe kahebuhi rezopune bohobomo rogupype zugakaki renonuty nozizoma penamoru giribepi pynogu"
+  },
+  {
+   "dialect": "halfling",
+   "dialectId": 6,
+   "mode": "open",
+   "label": "empty",
+   "contentHex": "",
+   "frameHex": "1c000100",
+   "wire": "debababe bafo"
+  },
+  {
+   "dialect": "halfling",
+   "dialectId": 6,
+   "mode": "open",
+   "label": "one-a",
+   "contentHex": "61",
+   "frameHex": "1c00026120",
+   "wire": "debababi malabo"
+  },
+  {
+   "dialect": "halfling",
+   "dialectId": 6,
+   "mode": "open",
+   "label": "two-ab",
+   "contentHex": "6162",
+   "frameHex": "1c00036162c9",
+   "wire": "debababo maludydo"
+  },
+  {
+   "dialect": "halfling",
+   "dialectId": 6,
+   "mode": "open",
+   "label": "three-abc",
+   "contentHex": "616263",
+   "frameHex": "1c00046162635f",
+   "wire": "debababu maludony lywy"
+  },
+  {
+   "dialect": "halfling",
+   "dialectId": 6,
+   "mode": "open",
+   "label": "four-abcd",
+   "contentHex": "61626364",
+   "frameHex": "1c000561626364a1",
+   "wire": "debababy maludony medude"
+  },
+  {
+   "dialect": "halfling",
+   "dialectId": 6,
+   "mode": "open",
+   "label": "five-abcde",
+   "contentHex": "6162636465",
+   "frameHex": "1c0006616263646552",
+   "wire": "debabada maludony medalola"
+  },
+  {
+   "dialect": "halfling",
+   "dialectId": 6,
+   "mode": "open",
+   "label": "hundred-pattern",
+   "contentHex": "0726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504",
+   "frameHex": "1c00650726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504e5",
+   "wire": "debabepi besomeby medifinu senabowy denytemu natyrety tifomulu felofysy peridefu weseturu ledarydu remunypu benulobu matuduno sefewywu delesimo narapotu tewymalo febyfeso pemobofo wenitaro latiredo refanepo belafybo mapydani sawowewo deborumi namenuto tesalili fatedosi peduwyfi wefuseri lapopodi rawimopi befily"
+  },
+  {
+   "dialect": "halfling",
+   "dialectId": 6,
+   "mode": "keyed",
+   "label": "empty",
+   "contentHex": "",
+   "nonceHex": "caf5a23e698174bf48910482",
+   "frameHex": "1d001ccaf5a23e698174bf4891048217d884b2a2645ae122d874b844895d94",
+   "wire": "defubamu sosalunu fopopobe mydywodi pefulabi bywonubu roredope lurybunu tidelatu fydipimy pifo"
+  },
+  {
+   "dialect": "halfling",
+   "dialectId": 6,
+   "mode": "keyed",
+   "label": "one-a",
+   "contentHex": "61",
+   "nonceHex": "ebf46771b8516e0d6de5cfb5",
+   "frameHex": "1d001debf46771b8516e0d6de5cfb5cfad7bfea4ac763ac130217ab62dbded44",
+   "wire": "defubamy wawyfypu mumonofy moniteru tymuwute sywatewe wyrelaro mynyribe fabibywa runutiwo welile"
+  },
+  {
+   "dialect": "halfling",
+   "dialectId": 6,
+   "mode": "keyed",
+   "label": "short",
+   "contentHex": "776961646f6d6f7363",
+   "nonceHex": "88f7203873a22d0962aacebf",
+   "frameHex": "1d002588f7203873a22d0962aacebfd5587e869ea70d4fe06c74d9b840ac921afa28581d2b3c6d76",
+   "wire": "defubapi nufomuni fidefinu dyfupinu rerowawy telonowu norawapu boliwyni modeleme rybubiro penoriwa dubynimy dusysiru mysa"
+  },
+  {
+   "dialect": "halfling",
+   "dialectId": 6,
+   "mode": "keyed",
+   "label": "sentence",
+   "contentHex": "73706f746b616a6d7920736965206a7574726f",
+   "nonceHex": "a9f6e577a27237bb47de0588",
+   "frameHex": "1d002fa9f6e577a27237bb47de05887d78d318eb7cb6a1ed6baa81e2be443c0866e5732cf441f903e25018e6af229d76af08",
+   "wire": "defubasa renemopi mywadoso fewerude toniludi nelynyle dafiruwi rurederu miwarebe turitybu fobanopo tylyfaro wobudety bawudofu dafimisa dirateti riseny"
+  },
+  {
+   "dialect": "halfling",
+   "dialectId": 6,
+   "mode": "keyed",
+   "label": "hundred-pattern",
+   "contentHex": "0726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504",
+   "nonceHex": "49c938f639ab85f6a567c711",
+   "frameHex": "1d008049c938f639ab85f6a567c711d5d5b405fb0cc9bf90c5f7090462ceea9ffa526ce9d041c8f275877c03ed43ccb00b92f6586810baf6634cb7fe582975308b0b2554a1568a7c2b91494e0c6d0d0cf3821ffe506a5d4d17cf6b488d3931217eb8541d6f3fdaef185f51a1489528fa5ad0d2e79999d4acb40a5855213e8a2521b40c",
+   "wire": "defubiba lamupetu wonypori nonemipi mewimufy temyluta benerofa somowufu sinemudo bedadyfi warawywa liposyra tabudedi wipulude nebaforu fuwisose bitydyti ludanifu rysameny ledynewu lubipite fadirody dololano lopyrawi dutybydo lenisiru bofusysy ninowywu lidaramy lefynefo mitanufe filebuno nerinoli deluwiwy tirywima lytedano ladolipy wupirifu taryname pomylaro rubarama lolabuwu nunulino rubasy"
+  },
+  {
+   "dialect": "mutant",
+   "dialectId": 7,
+   "mode": "open",
+   "label": "empty",
+   "contentHex": "",
+   "frameHex": "1e000100",
+   "wire": "demubabe bagu"
+  },
+  {
+   "dialect": "mutant",
+   "dialectId": 7,
+   "mode": "open",
+   "label": "one-a",
+   "contentHex": "61",
+   "frameHex": "1e00026120",
+   "wire": "demubabi kehebo"
+  },
+  {
+   "dialect": "mutant",
+   "dialectId": 7,
+   "mode": "open",
+   "label": "two-ab",
+   "contentHex": "6162",
+   "frameHex": "1e00036162c9",
+   "wire": "demubabo kehygado"
+  },
+  {
+   "dialect": "mutant",
+   "dialectId": 7,
+   "mode": "open",
+   "label": "three-abc",
+   "contentHex": "616263",
+   "frameHex": "1e00046162635f",
+   "wire": "demubabu kehydone kazy"
+  },
+  {
+   "dialect": "mutant",
+   "dialectId": 7,
+   "mode": "open",
+   "label": "four-abcd",
+   "contentHex": "61626364",
+   "frameHex": "1e000561626364a1",
+   "wire": "demubaby kehydone kidyde"
+  },
+  {
+   "dialect": "mutant",
+   "dialectId": 7,
+   "mode": "open",
+   "label": "five-abcde",
+   "contentHex": "6162636465",
+   "frameHex": "1e0006616263646552",
+   "wire": "demubada kehydone kidahuhe"
+  },
+  {
+   "dialect": "mutant",
+   "dialectId": 7,
+   "mode": "open",
+   "label": "hundred-pattern",
+   "contentHex": "0726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504",
+   "frameHex": "1e00650726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504e5",
+   "wire": "demubeno betukiby kidigona timibozy denevema mivyrivy vigumahy gihuhaty nirodegy zetivury hidatady rimaneny benahubu kevudymy tigizyzu dehitoky mirenuvu vezykehu gibygitu nikybogu zemuvaru hevirido rigemonu behehabo keradamu tezozezo deboryko mikinavo vetehoho gevedoto nidyzygo zegytiro henunudi rezikyno begoka"
+  },
+  {
+   "dialect": "mutant",
+   "dialectId": 7,
+   "mode": "keyed",
+   "label": "empty",
+   "contentHex": "",
+   "nonceHex": "0bf95a0aced6148be6003c9a",
+   "frameHex": "1f001c0bf95a0aced6148be6003c9aa0337ec1c7950236ddff3d9b9360408f",
+   "wire": "detibama bizynoko biruzehy byditenu babotuko rabogizu timamihu banekyme zytyviky nivibeba nezy"
+  },
+  {
+   "dialect": "mutant",
+   "dialectId": 7,
+   "mode": "keyed",
+   "label": "one-a",
+   "contentHex": "61",
+   "nonceHex": "68fa1d430525578fe94f3d90",
+   "frameHex": "1f001d68fa1d430525578fe94f3d9058bc473f1b371b204af3443eb2a0d51a59",
+   "wire": "detibame kogurame gytihono huvuzyre hityvigy hygatode gutoruvo datubedy zivagyzu ruribohu danony"
+  },
+  {
+   "dialect": "mutant",
+   "dialectId": 7,
+   "mode": "keyed",
+   "label": "short",
+   "contentHex": "776961646f6d6f7363",
+   "nonceHex": "49fbd80cd4f54d3dcc3bf6a7",
+   "frameHex": "1f002549fbd80cd4f54d3dcc3bf6a70710dcace00374515c54dfd7bebcec6f45fb2ed423ffbd6fc0",
+   "wire": "detibano hemoteke bogihive hihivoge gozykony betoboma rogobabo mebybyma hugizyka terotyru kyvakaze garygyne zyzevete tigu"
+  },
+  {
+   "dialect": "mutant",
+   "dialectId": 7,
+   "mode": "keyed",
+   "label": "sentence",
+   "contentHex": "73706f746b616a6d7920736965206a7574726f",
+   "nonceHex": "aefc9b492b61f76a63310b43",
+   "frameHex": "1f002faefc9b492b61f76a63310b439ea2f74e0a128c9ea3a901d026957202e988666e307eff08f17d7c7c775baf171c3217",
+   "wire": "detibate rotetuky heherymy zovirene gegyrybo nyrigavo himurahe nedozane rigydegy dorehutu batanudi kinuvuti motezidi zikavezi modemeky rotomama gemymo"
+  },
+  {
+   "dialect": "mutant",
+   "dialectId": 7,
+   "mode": "keyed",
+   "label": "hundred-pattern",
+   "contentHex": "0726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504",
+   "nonceHex": "8ffd5e06fab1edd84645c074",
+   "frameHex": "1f00808ffd5e06fab1edd84645c074931177729396c116b17740b7d310bdfff537bc1cbf4ede3f76d992c42f5814b852a576d27e359926c775b600f0436db1539e3260ec1eda4b92e24437e7d5e9c5fe05c517ae82c0e7e7528d8010377cc2a1cc9525700037b2ef23308333e05d46048c07b9b0ca8e033b80b3e30170bc5032e08d5a",
+   "wire": "detibiba nezyvemi beterito zememyda hamabeva nitobyvo maregohy tihakoto mevabivo vatobizo zyzyhovo tebetuzy hiryvuzy merynuhe tobizoke bygamyhe rekakyhe monehyki dorumeve rymuboti gyvivito hovyvutu kegotimi vinitahe vunigyvo vyzokare tomovuby tohamita murubony vyvedygi mubebavo mogedymy tydohono mababavo rutazine gedigety vubyveda beditide takybody nemugeze mugagune bakabizi hobogamu nehuro"
+  },
+  {
+   "dialect": "dwarf",
+   "dialectId": 3,
+   "mode": "open",
+   "label": "max-open",
+   "contentHex": "0726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504234261809fbeddfc1b3a597897b6d5f4133251708faecdec0b2a496887a6c5e4032241607f9ebddcfb1a39587796b5d4f31231506f8eadcceb0a29486786a5c4e30221405f7e9dbcdbfa1938577695b4d3f211304f6e8daccbea0928476685a4c3e201203f5e7d9cbbdaf91837567594b3d2f1102f4e6d8cabcae90827466584a3c2e1001f3e5d7c9bbad9f81736557493b2d1f00f2e4d6c8baac9e80726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504234261809fbeddfc1b3a597897b6d5f4133251708faecdec0b2a496887a6c5e4032241607f9ebddcfb1a39587796b5d4f31231506f8eadcceb0a29486786a5c4e30221405f7e9dbcdbfa1938577695b4d3f211304f6e8daccbea0928476685a4c3e201203f5e7d9cbbdaf91837567594b3d2f1102f4e6d8cabcae90827466584a3c2e1001f3e5d7c9bbad9f81736557493b2d1f00f2e4d6c8baac9e80726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504234261809fbeddfc1b3a597897b6d5f4133251708faecdec0b2a496887a6c5e4032241607f9ebddcfb1a39587796b5d4f31231506f8eadcceb0a29486786a5c4e30221405f7e9dbcdbfa1938577695b4d3f211304f6e8daccbea0928476685a4c3e201203f5e7d9cbbdaf91837567594b3d2f1102f4e6d8cabcae90827466584a3c2e1001f3e5d7c9bbad9f81736557493b2d1f00f2e4d6c8baac9e80726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504234261809fbeddfc1b3a597897b6d5f4133251708faecdec0b2a496887a6c5e4032241607f9ebddcfb1a39587796b5d4f31231506f8eadcceb0a29486786a5c4e30221405f7e9dbcdbfa1938577695b4d3f211304f6e8daccbea0928476685a4c3e201203f5e7d9cbbdaf91837567594b3d2f1102f4e6d8cabcae90827466584a3c2e1001f3e5d7c9bbad9f81736557493b2d1f00f2e4d6c8baac9e80726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504234261809fbeddfc1b3a597897b6d5f4133251708faecdec0b2a496887a6c5e4032241607f9ebddcfb1a39587796b5d4f31231506f8eadcceb0a29486786a5c4e30221405f7e9dbcdbfa1938577695b4d3f211304f6e8daccbea0928476685a4c3e201203f5e7d9cbbdaf91837567594b3d2f1102f",
+   "frameHex": "1604da0726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504234261809fbeddfc1b3a597897b6d5f4133251708faecdec0b2a496887a6c5e4032241607f9ebddcfb1a39587796b5d4f31231506f8eadcceb0a29486786a5c4e30221405f7e9dbcdbfa1938577695b4d3f211304f6e8daccbea0928476685a4c3e201203f5e7d9cbbdaf91837567594b3d2f1102f4e6d8cabcae90827466584a3c2e1001f3e5d7c9bbad9f81736557493b2d1f00f2e4d6c8baac9e80726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504234261809fbeddfc1b3a597897b6d5f4133251708faecdec0b2a496887a6c5e4032241607f9ebddcfb1a39587796b5d4f31231506f8eadcceb0a29486786a5c4e30221405f7e9dbcdbfa1938577695b4d3f211304f6e8daccbea0928476685a4c3e201203f5e7d9cbbdaf91837567594b3d2f1102f4e6d8cabcae90827466584a3c2e1001f3e5d7c9bbad9f81736557493b2d1f00f2e4d6c8baac9e80726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504234261809fbeddfc1b3a597897b6d5f4133251708faecdec0b2a496887a6c5e4032241607f9ebddcfb1a39587796b5d4f31231506f8eadcceb0a29486786a5c4e30221405f7e9dbcdbfa1938577695b4d3f211304f6e8daccbea0928476685a4c3e201203f5e7d9cbbdaf91837567594b3d2f1102f4e6d8cabcae90827466584a3c2e1001f3e5d7c9bbad9f81736557493b2d1f00f2e4d6c8baac9e80726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504234261809fbeddfc1b3a597897b6d5f4133251708faecdec0b2a496887a6c5e4032241607f9ebddcfb1a39587796b5d4f31231506f8eadcceb0a29486786a5c4e30221405f7e9dbcdbfa1938577695b4d3f211304f6e8daccbea0928476685a4c3e201203f5e7d9cbbdaf91837567594b3d2f1102f4e6d8cabcae90827466584a3c2e1001f3e5d7c9bbad9f81736557493b2d1f00f2e4d6c8baac9e80726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504234261809fbeddfc1b3a597897b6d5f4133251708faecdec0b2a496887a6c5e4032241607f9ebddcfb1a39587796b5d4f31231506f8eadcceb0a29486786a5c4e30221405f7e9dbcdbfa1938577695b4d3f211304f6e8daccbea0928476685a4c3e201203f5e7d9cbbdaf91837567594b3d2f1102f61",
+   "wire": "bymoheko berukiby kidigimy rimebozy denateky metypity tigokyhu gehogyry nepodegu zeritupy hedaradu pikynanu bemyhobu ketudumu rigezyzu deheroku mepenotu tezykeho gebygeru nekubogo zemotapu hatipido pigamino behagybo kenydamo rezozezo debopyko mekimyto terehihi gatedoro neduzygi zeguripo hanonodi pezikuni bebigebi kekebimi repytozi darypeki medometi temiguhe ganibyri nazazege zebapupi hahumyde pepukane barudobe kedezume remaryze dananike matykote tegogaha gahobere napitoga zarinype hadameda pekyhena bamybyba katozama regereza dahemuka mapehuta tazydigy gabuzora nakorydy zamoneny gytikoby pegagomy bahabazy kanutiky razopoty dabomahu makihary tarebugu dytatypy naduredu zagumonu gynohubu nyzidymu babezizu kakaruku rapynutu byrykiho madogiru tamibago dynetepu myzapodo zabakyno gyhuhabo nypudemo zyrotuzo kaderako ramanato bynahohi kytyduro tagizigi dyhiropo mypinudi tyrikeni gydagibi nykybomi zymutazi hutopiki ragemiti byhegyhe kypedari ryzutuge dybupypi mykonade tymohine gutidube nydyzyme zygyrize hununoke pyzokute bybogeha kykibire ryrataga dutapepe mydumida tyguguna gunodaba nuzezema zybepuza hukamyka pypykata burydogy kydizura rymeridy duneniny muzakuby tybagamy guhubezy nupotoky zuronyty hudemehu pymahery bunabygu kutuzapy rygipudu duhimunu mupikabu turidimu gubyzozu nukuryku zumunetu hotokoho pygegoru buhebego kunytipu ruzunydo dubumano mukohebo tumobumo gotetyzo nudyreko zugymoto honuhuhi puzodyro bubizogi kukerupo ruranedi dotakini mudugobi tugubami gonitezi nozepoki zubekyti hokahahe pupyderi borutyge kudirapi rumemode donehone mozadybe tugozime gohoroze noponuke zorokete hodegiha pumabore bomytega kotupipe rugikyda dohigyna mopideba tozytuma gobypyza nokunaka zomuhita hitodugy pugazyra boharody konynony rozukeby dobugemy mokobizy toretaky gitepety nodymihu zogygury hinudagu pozizepy bobipydu kokemynu rorahibu ditadomu modozuzu tomiriku gininitu nizekuho zobegaru hikabigo poputopu birupedo kodimeno romegubo dinebymo mityzazo togopuko gihomuto nipokahi zirodiro hidazugi pokyrypo bimynidi kitukoni rogigabi dihibemi mipetizi tizynyki gibymati nikuhehe zimuburi hetizage pogarepi bihamude kinyhune rizudibe dibozome mikiruze tireneke getekite nidygoha zigybare henotiga pizipope bibimada kikehana rirabuba derytyma midoraza timimoka genihota nezedygy zibazira hehurudy pipununy berukiby kidigimy rimebozy denateky metypity tigokyhu gehogyry nepodegu zeritupy hedaradu pikynanu bemyhobu ketudumu rigezyzu deheroku mepenotu tezykeho gebygeru nekubogo zemotapu hatipido pigamino behagybo kenydamo rezozezo debopyko mekimyto terehihi gatedoro neduzygi zeguripo hanonodi pezikuni bebigebi kekebimi repytozi darypeki medometi temiguhe ganibyri nazazege zebapupi hahumyde pepukane barudobe kedezume remaryze dananike matykote tegogaha gahobere napitoga zarinype hadameda pekyhena bamybyba katozama regereza dahemuka mapehuta tazydigy gabuzora nakorydy zamoneny gytikoby pegagomy bahabazy kanutiky razopoty dabomahu makihary tarebugu dytatypy naduredu zagumonu gynohubu nyzidymu babezizu kakaruku rapynutu byrykiho madogiru tamibago dynetepu myzapodo zabakyno gyhuhabo nypudemo zyrotuzo kaderako ramanato bynahohi kytyduro tagizigi dyhiropo mypinudi tyrikeni gydagibi nykybomi zymutazi hutopiki ragemiti byhegyhe kypedari ryzutuge dybupypi mykonade tymohine gutidube nydyzyme zygyrize hununoke pyzokute bybogeha kykibire ryrataga dutapepe mydumida tyguguna gunodaba nuzezema zybepuza hukamyka pypykata burydogy kydizura rymeridy duneniny muzakuby tybagamy guhubezy nupotoky zuronyty hudemehu pymahery bunabygu kutuzapy rygipudu duhimunu mupikabu turidimu gubyzozu nukuryku zumunetu hotokoho pygegoru buhebego kunytipu ruzunydo dubumano mukohebo tumobumo gotetyzo nudyreko zugymoto honuhuhi puzodyro bubizomu"
+  },
+  {
+   "dialect": "dwarf",
+   "dialectId": 3,
+   "mode": "keyed",
+   "label": "max-keyed",
+   "contentHex": "0726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504234261809fbeddfc1b3a597897b6d5f4133251708faecdec0b2a496887a6c5e4032241607f9ebddcfb1a39587796b5d4f31231506f8eadcceb0a29486786a5c4e30221405f7e9dbcdbfa1938577695b4d3f211304f6e8daccbea0928476685a4c3e201203f5e7d9cbbdaf91837567594b3d2f1102f4e6d8cabcae90827466584a3c2e1001f3e5d7c9bbad9f81736557493b2d1f00f2e4d6c8baac9e80726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504234261809fbeddfc1b3a597897b6d5f4133251708faecdec0b2a496887a6c5e4032241607f9ebddcfb1a39587796b5d4f31231506f8eadcceb0a29486786a5c4e30221405f7e9dbcdbfa1938577695b4d3f211304f6e8daccbea0928476685a4c3e201203f5e7d9cbbdaf91837567594b3d2f1102f4e6d8cabcae90827466584a3c2e1001f3e5d7c9bbad9f81736557493b2d1f00f2e4d6c8baac9e80726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504234261809fbeddfc1b3a597897b6d5f4133251708faecdec0b2a496887a6c5e4032241607f9ebddcfb1a39587796b5d4f31231506f8eadcceb0a29486786a5c4e30221405f7e9dbcdbfa1938577695b4d3f211304f6e8daccbea0928476685a4c3e201203f5e7d9cbbdaf91837567594b3d2f1102f4e6d8cabcae90827466584a3c2e1001f3e5d7c9bbad9f81736557493b2d1f00f2e4d6c8baac9e80726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504234261809fbeddfc1b3a597897b6d5f4133251708faecdec0b2a496887a6c5e4032241607f9ebddcfb1a39587796b5d4f31231506f8eadcceb0a29486786a5c4e30221405f7e9dbcdbfa1938577695b4d3f211304f6e8daccbea0928476685a4c3e201203f5e7d9cbbdaf91837567594b3d2f1102f4e6d8cabcae90827466584a3c2e1001f3e5d7c9bbad9f81736557493b2d1f00f2e4d6c8baac9e80726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504234261809fbeddfc1b3a597897b6d5f4133251708faecdec0b2a496887a6c5e4032241607f9ebddcfb1a39587796b5d4f31231506f8eadcceb0a29486786a5c4e30221405f7e9dbcdbfa1938577695b4d3f211304f6e8daccbea",
+   "nonceHex": "0587759702384450fb2e2c78",
+   "frameHex": "1704da0587759702384450fb2e2c78d8fe44dcef56de0436a978a3c17f25fb36178894639438c5f62ca4207793b68360a792d348e92afdcdafd0967dbc194edce743e75624ee9cb56068594bc62791fc134f088183b944c8ca44d55cca62c03ba8aacd155d3e208952e869f5d957343f58af70fd4df54590d39ca17b43a8c09bb6c8cc102607eef432556e65d7e567a7de38f2b3a59bf6d10b4fab1a5075c025f70da493e9f110795c30d042103b915ca710c9e61eb33f759c355f54adfd83d7cb6636f258b9bbed81d1d5e365c1fe9b622027af435eae34539ccdbcbd3f2c1d23fd5978d7a2749a762d8ac03b7b847765f31ddb9d28bbcf8baba14159a3ce7ebcb36732f061995d6148ceac1cf4f06a0dd69c3596a76fa3452b7a983cff1204a2bce4ef4378908fe6c8b53d28b57097549ec4c24f83c6f6d84d3ca00e6c1bb0d070f3fc64ddc868da00da3021b60ebfa39f8c947e55945da1555ebe6aaa530e7ddd78d682d7bbaa273e8966b85c50117718fda55f1f1888e8adaa2dde64e7213b10e5aa11ca5d53c355f566d3de54a964a20ff174df0dd1a82271934642e6fcdc02ba230cf5bee03647a127e861243145c7e6ae6627e182a910c2102ccc6b0dec2a5494657839afee787e3a2231f7eb93b4320c4fbbe44d39988f3db690e93d49420e72ebae037e75c406e3a2e7de2159bba9308aa747ec4938954d13b49f41ad98127c000bb1c901de3a788a5bca17737b135ff2863bdd18aeccc9fbead0a2998b64b7e577d603cc7ed89eb7cd8e0d8fa2d1d4f2e8110866f392ce7889783c7454ee9e79eed954ace58a63cd1b04b8b2c782cae5ca414700f0701a9cc386380e7e76a5be7828210f571752bb36f5a21a0740e6d0c674b41e794a9558acd4a61eabbdbdf7a6965d962311546afac60de6bc050b1ca54229dd9d771c17f73ab8ed82e92710a538b24e4cdfd905bda3e04724f8da3669af811ee1aac95b2f8b200092b797ab640e168fd9824a41517435513a97b97facf59ce660794dc689c914f002a624a0f03cba6ef3dd86d0725cdca47cf02ff0ee963684bd26069a6959edb0cd887e9d1db577177f998a905bda17fb4649c04c93668dde8caa23b6bdea54d99a196f83cb0b7aedb634a22391c1545826ac3f9a0036d36897ecbd824a2fdb404bb23ea0892a921442963c581ca6858b21a6f7ab8b8bf355c7044d50feedf8b2f4f9c2c9544ad0296c46658c21ab932f211603bc8220ba052110608ade851d7119e8cb0d93aa6fe071bef07b0fc4ad7635448c0293f4f7f93f18c86a07782d151c91e615f1ae890e1d4ee0fb6e0eafadea6d047c56cd5c950ba0a709a641ce865c2fdfce944613e77994b7fb44c717f339cc6ec5cfcd7c0e3f0dce7159f6eb077baef81fd5fa047f821f2093313419ef78089d8c3441dd66053f032085d829c3e901c058559f9a96758da1461f15ab4302a777ab2f2bc16d207bd9e722d146b97ec4b594ad537afe3de00e4fc2935403c19a47bf7feb2a05907f02fcacc143759fa210e02c8ca992ba2402dc65da561dd9d39248e749e9ec44294a049f10b81fcc78c9fe8085436b20003aa4f4cd210f3f912fe0473c802cd934f3cb8ab2b4ef8e0e95181578e9f962b1050fc57a668f08f8d6b87c3a0a25428e4333ebe96ae7a06767a8c098b4a0286355a8aaff39338bfe5b4a99b7d6516d316efb9748680354553f21746d216a14092f3597f286df21dfd27c200dcec962c320d0",
+   "wire": "byriheko bekemate niriditu gybyboze dymyrotu tigotybu togizohu tomoguti pikamyna rikazini zurykeka mydogyna nibonaby zomyrune didemehe pynygemo petydyhe haginepi zykytire tadokizo rebenigi togimabo tytekene zeperute kedamuki hazikenu nemirihe herimybe mozenibu rugapebu tehorydu kepubaze pidupoge byhotazu didiniha zadanute tihokyta gotemyre kygotege zohihugu tatyrumu metaginy ridorati rugarigu domomira zobodoho kunokaka tyhumenu tonanaru puzahuku zopybudy hezapuko hidekaba domikyge pedogope zigybety kabobogu gumubaze nehorunu buganuno depogazy makirite katehapy zykegoka rutiketi zinimyty razutibe tamakana kikydezu notidimo dozazobo kapituta hityryge redytazy dybetana zyhonitu tezadota nonukepy mypubaze metugyto kimigama titytany razizudy pizabybe hukogogi miporury kirydyri kekinima kehinagi poberyta zidanyge teperite nipimare nytahipo mepemozi zyrodibu nyporyne zetagetu nedizyno rudyhizo dudyhori nitehame rogadogo mozikuti tibutazi nybatypu dazebogu kygogozi kigetodi kogenyba tinabamu pymozazy nytyzuga nidetyho nibytimu hohozazu kopipehe bonutoma megekobi tezerapi doryzado kipomuky hibebyto dagotini karozike mygimypy pimytome kigikymu giroboni pimudedu kahogobo homihono tazotyhi pihuhamy bozybyta toritogy pibidoro netakibi tyreryky baponyna bogohuzu tubokide nyhaminy kehaguro gykymino ponokenu tukedupe bugadigu dygaropo bomeripi hodogyni mebonore zenumuzu gimydiro zozurahe pybodiga hezerene hehenoke narytiti neginezo hahidigi kyrarara batotyte robakuna nyramime dihonoze pihebidu petamipu hahemyho hegygita nutadapy nobedozi babararo rugudeme ginumydu huzinyka kytopuhe kazyduda gizotake popurydo zuzupogu nypenody kidymini mazokebo rydezeke nupomige namotigo nypydehi ziramogy bidakury neputytu mykamozi mabyhera nununura tihohapu tykepena rygypubu radydyde mopuponi runebyde bagoberi daperybo munamogi minukoni renumony diguzoka byteduze gerehumy damomaba typyboda madygume mehipiho huduryhi pemuzapo rekutoto pepekima nimygagy hodapoza romotono rebahidy deduhobi dumatima marorika zorypitu zekedype dorobini gidydogi hegezyki bekutina tubukyne zugenyti kokozube deradapi ruhopure myrubaba nepomeka pitigugi bynyzyki monepebe hikagute hihepika rakazupu zokiryno kedenige ronynudo bygobabi pemyhamo ziboruza kuregoma mupyberu kagerune migobare zigizahu genyhazo domokoko kohonupy pugatidi mipetama pykakyka mitynodu nebyreko byzypyda hakybega netikoge tonyrupi dizekozo zaniheki nomunire mozipudy meratiti gedudina nekybyhi hubikopu gotynyba gepygeny nizuruzo monenyre titabedy punazamo myhapiha bybuduhu gobymoky penyhudy dikokuto piturady zitekade bebutegu zyratotu purehety ripunihi hapybape kubukini nabidapo neruzimu bymogizi momybiza behabugu kedipome mugytero damenady bokigipi kuzubero rerebeze bozihapy manahobu nabaduhe zogomity goronadi komomatu dygyhiky nemekeho zikozado bomutegi tugopyra bopizupy zanotabu mibykuge kadohidy nydukydo penedegi munirire tozizahi gymugonu mekihato zutahede byzygaty rydazeby ryzitezi bonazige rynubyki zorapude mezazetu dezokaza bedezubi derubihe gaheguki zetomodi nukerita gumateno behezibo didikake dukygope bakybeke hokizuko ninuhuge nyhikemi bykopybo bapimato piruzipo rihutamo mezonunu dipybyda rakazebu pykihapy hitopozu gomebagi heziduhe hobagobe nonemezy mizupupi bekibezy barerupu rihigete nuzadigu tubiruga pikiduza dobadyky kimapehu demanuhe nenenanu hamenupu gybinidu bedozigu rabezyga meganuzu modihobo korubaba gipiheta ryhabugo gotybure tubukyzi mobiryki gegogody mypoduta zetutugi nigymoho meginuty kepobuby bozihoza kinyzidi zugekotu mibonydu dohidugi gurygopo zahuponu nydamanu pigabike pydubany ketehuny pirezity gaturezu hutapiki pyzokigy kuhebyra zutymadi kobagehi hohezimu madatamu komugudo dyryhuka zinykumi dimazyha mibibage rypunimy rirubogu"
+  }
+ ]
+}
