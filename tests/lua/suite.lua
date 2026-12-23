@@ -31,4 +31,5 @@ return {
   "test_adapter_send",
   "test_adapter_target_stem",
   "test_adapter_receive",
+  "test_adapter_width_controller",
 }
