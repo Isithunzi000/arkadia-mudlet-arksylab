@@ -48,7 +48,11 @@ jobs:
 
       - name: Lua unit tests (PUC Lua 5.1.5)
         shell: bash
-        run: "$RUNNER_TEMP/lua515/bin/lua" tests/lua/run.lua
+        run: |
+          "$RUNNER_TEMP/lua515/bin/lua" tests/lua/run.lua
+
+      - name: Install PyYAML for workflow syntax check
+        run: python3 -m pip install --disable-pip-version-check pyyaml==6.0.5
 
       - name: Python unit tests
         env:
