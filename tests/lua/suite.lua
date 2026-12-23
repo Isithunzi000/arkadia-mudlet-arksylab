@@ -28,4 +28,7 @@ return {
   "test_adapter_state",
   "test_adapter_dialect_auto",
   "test_adapter_commands",
+  "test_adapter_send",
+  "test_adapter_target_stem",
+  "test_adapter_receive",
 }
