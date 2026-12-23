@@ -129,6 +129,46 @@ class NativeParityTests(unittest.TestCase):
             got = proc.stdout.strip().splitlines()
             self.assertEqual(got, expected)
 
+    def test_windows_lua_build_compiles_main_without_dllimport_macro(self):
+        import build_native
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            src = root / "lua_src"
+            src.mkdir()
+            for name in ("lua.c", "lapi.c", "lauxlib.c"):
+                (src / name).write_text("int dummy;\n", encoding="ascii")
+            recorded = []
+            orig_run = build_native.run_cmd
+            orig_ensure = build_native.ensure_lua_source
+
+            def fake_run(cmd):
+                recorded.append(list(cmd))
+                if "-o" in cmd:
+                    out = Path(cmd[cmd.index("-o") + 1])
+                    out.parent.mkdir(parents=True, exist_ok=True)
+                    out.write_bytes(b"fake-binary")
+                return None
+
+            build_native.run_cmd = fake_run
+            build_native.ensure_lua_source = lambda r=None: src
+            try:
+                out_bin = build_native.build_test_lua(root, "windows")
+            finally:
+                build_native.run_cmd = orig_run
+                build_native.ensure_lua_source = orig_ensure
+
+            main_cmds = [c for c in recorded if any(x.endswith("lua.c") and not x.endswith("lapi.c") for x in c)]
+            lib_cmds = [c for c in recorded if any(x.endswith("lapi.c") for x in c)]
+            self.assertTrue(main_cmds, "lua.c compile command not recorded")
+            self.assertTrue(lib_cmds, "lapi.c compile command not recorded")
+            for c in main_cmds:
+                self.assertNotIn("-DLUA_BUILD_AS_DLL", c, "lua.c must not use dllimport for its own symbols")
+            self.assertTrue(any("-DLUA_BUILD_AS_DLL" in c for c in lib_cmds))
+            link_cmds = [c for c in recorded if "-o" in c and str(out_bin) in c]
+            self.assertTrue(link_cmds, "final link command producing lua.exe missing")
+            for c in link_cmds:
+                self.assertNotIn("-DLUA_BUILD_AS_DLL", c)
+
 
 if __name__ == "__main__":
     unittest.main()

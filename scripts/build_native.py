@@ -146,11 +146,28 @@ def build_test_lua(root=ROOT, plat=None):
     )
     if plat == "linux":
         cmd = [cc, "-O2", "-DLUA_USE_POSIX", "-DLUA_USE_DLOPEN", "-Wl,-E", "-static-libgcc"] + sources + ["-o", str(out_bin), "-lm", "-ldl"]
+        run_cmd(cmd)
     elif plat == "macos":
         cmd = [cc, "-O2", "-DLUA_USE_POSIX", "-DLUA_USE_DLOPEN"] + sources + ["-o", str(out_bin), "-lm"]
+        run_cmd(cmd)
     else:
-        cmd = [cc, "-O2", "-DLUA_BUILD_AS_DLL", "-static-libgcc"] + sources + ["-o", str(out_bin), "-lm"]
-    run_cmd(cmd)
+        # Lua 5.1 pitfall: lua.c must be compiled WITHOUT LUA_BUILD_AS_DLL, otherwise
+        # its lua.h declarations use __declspec(dllimport) (__imp_lua_*) instead of
+        # linking against the library objects compiled with dllexport.
+        obj_dir = out_dir / "obj_win"
+        if obj_dir.exists():
+            shutil.rmtree(obj_dir)
+        obj_dir.mkdir(parents=True)
+        objects = []
+        for src_file in sources:
+            if src_file.endswith(os.sep + "lua.c") or Path(src_file).name == "lua.c":
+                continue
+            obj_path = obj_dir / (Path(src_file).stem + ".o")
+            run_cmd([cc, "-O2", "-DLUA_BUILD_AS_DLL", "-I" + str(lua_src), "-c", src_file, "-o", str(obj_path)])
+            objects.append(str(obj_path))
+        main_obj = obj_dir / "lua_main.o"
+        run_cmd([cc, "-O2", "-I" + str(lua_src), "-c", str(lua_src / "lua.c"), "-o", str(main_obj)])
+        run_cmd([cc, "-O2", "-static-libgcc", "-Wl,--export-all-symbols"] + objects + [str(main_obj), "-o", str(out_bin), "-lm"])
     run_cmd([str(out_bin), "-v"])
     return out_bin
 
