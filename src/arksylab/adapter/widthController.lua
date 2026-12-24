@@ -138,8 +138,13 @@ function M.createWidthController(deps)
   end
 
   ctrl = {}
+  local function clearMergedOptions()
+    for k in pairs(mergedOptions) do mergedOptions[k] = nil end
+  end
+
   function ctrl.start()
     if started or destroyed then return end
+    clearMergedOptions()
     started = true
     if type(deps.subscribeGmcpOptions) == 'function' then
       local okS, u = pcall(deps.subscribeGmcpOptions, onGmcpOptions)
@@ -167,6 +172,7 @@ function M.createWidthController(deps)
 
   function ctrl.destroy()
     if destroyed then return end
+    clearMergedOptions()
     destroyed = true
     clearTimers()
     if unsubscribe then

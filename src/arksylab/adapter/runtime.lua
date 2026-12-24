@@ -126,6 +126,7 @@ function M.createRuntime(deps)
       getObjects = function() return objectsStore.list() end,
       getOdmianaForms = function(desc) return odmianaReader.getOdmianaForms(desc) end,
       hasPassphrase = function() return state.hasPassphrase() end,
+      isDerivingKey = function() return state.isDerivingKey() end,
       getKey = function() return state.getKey() end,
       getDialectId = function() return state.getDialectId() end,
       hasCsprng = csprngCheck,

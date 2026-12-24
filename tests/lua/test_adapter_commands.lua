@@ -10,7 +10,7 @@ local function clearArr(a) for i = #a, 1, -1 do a[i] = nil end end
 
 local function makeEnv()
   local store = h.makeMemStore()
-  local kr = keyringMod.new({ store = store, kdf = { derive = function(self, pass, cb) cb(string.rep(string.char(1), 32)) return true, 'native' end, cancel = function() end, hasCsprng = function() return true end } })
+  local kr = keyringMod.new({ store = store, kdf = { derive = function(self, pass, cb) cb(string.rep(string.char(1), 32)) return true, 'native' end, cancel = function() end, hasCsprng = function() return true end, isBusy = function() return false end } })
   local state = stMod.createCharacterState({ store = store, keyring = kr })
   local printed, openCalls, widthCalls, cancelCalls = {}, {}, {}, {}
   local colorsChangedCalls, autoCalls = 0, 0
@@ -182,7 +182,7 @@ return {
     h.eq(cmdA.formatDialectStatusLabel(s.rawState), 'elf')
 
     local helpLines = {}
-    for l in (w.buildHelp(ark, 'pl') .. '\n'):gmatch('(.-)\n') do helpLines[#helpLines + 1] = l end
+    for l in (w.buildHelp(ark, 'pl') .. '\n' .. m.translate('help.mudletExtra', {}, 'pl') .. '\n'):gmatch('(.-)\n') do helpLines[#helpLines + 1] = l end
     clearArr(s.printed)
     cmdA.runPluginCommand('pomoc', s.deps)
     h.deepEq(s.printed, helpLines)

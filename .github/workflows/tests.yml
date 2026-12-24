@@ -4,7 +4,11 @@ on:
   push:
 
 jobs:
+  native-libs:
+    uses: ./.github/workflows/native-libs.yml
+
   test:
+    needs: native-libs
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -49,6 +53,22 @@ jobs:
 
       - name: Build native KDF helper
         run: python3 scripts/build_native.py
+
+      - name: Download native-linux artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: native-linux
+          path: build/native/linux
+      - name: Download native-windows artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: native-windows
+          path: build/native/windows
+      - name: Download native-macos artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: native-macos
+          path: build/native/macos
 
       - name: Cross-language Node vs Lua core tests
         env:

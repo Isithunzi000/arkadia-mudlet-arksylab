@@ -107,6 +107,7 @@ function M.createDialectAutoController(deps)
       return { dialectId = resolved.dialectId, dialectName = resolved.dialectName }
     end
     beginRequest()
+    info.pending = true
     return info
   end
 

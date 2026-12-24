@@ -1,0 +1,165 @@
+name: Native libraries and bundle probe
+
+'on':
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            plat: linux
+            py: python3
+          - os: windows-latest
+            plat: windows
+            py: python
+          - os: macos-latest
+            plat: macos
+            py: python3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Build native KDF helper with hashed filename
+        shell: bash
+        run: |
+          set -euo pipefail
+          ${{ matrix.py }} scripts/build_native.py --platform ${{ matrix.plat }} --lib-only
+
+      - name: Upload native artifact
+        # actions/upload-artifact v4.4.3 (sha pinned)
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808
+        with:
+          name: native-${{ matrix.plat }}
+          path: build/native/${{ matrix.plat }}
+          if-no-files-found: error
+
+  probe-offline:
+    needs: build
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            py: python3
+            archive: Mudlet-5.0.1-linux-x64.AppImage.tar
+            sha256: fb0d5a0aca3f0f09ed0279598dbc5832122ae7c6a9c17b898a4b3be28288e667
+          - os: windows-latest
+            py: python
+            archive: Mudlet-5.0.1-windows-64-installer.exe
+            sha256: 0a34dd9fd1254c143623e67d7fec6182c279ac867b4e8269d7eeaa351b34f2e3
+          - os: macos-latest
+            py: python3
+            archive: Mudlet-5.0.1-arm64.dmg
+            sha256: 1727fa51fe0ca388d95930bdf88be34e2d9314c148f1ee2d78331e6a4812bfd0
+          - os: macos-15-intel
+            py: python3
+            archive: Mudlet-5.0.1-x86_64.dmg
+            sha256: be527a250a9fba3cac35d3e141800e2f05df11d53b524df86625e10ff6efa3e3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: System GUI libraries for official Mudlet on Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          apt_guard() {
+            local i
+            for i in 1 2 3 4; do
+              if sudo timeout -k 10 150 apt-get \
+                -o Acquire::Retries=2 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 "$@"; then
+                return 0
+              fi
+              echo "apt-get attempt $i failed, retrying" >&2
+              sleep 10
+            done
+            return 1
+          }
+          apt_guard update
+          apt_guard install -y --no-install-recommends xvfb xauth \
+            libxkbcommon-x11-0 libxcb-cursor0 libopengl0 libegl1 libgl1
+
+      - name: Download native-linux artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: native-linux
+          path: build/native/linux
+
+      - name: Download native-windows artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: native-windows
+          path: build/native/windows
+
+      - name: Download native-macos artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: native-macos
+          path: build/native/macos
+
+      - name: Build package with all three native helpers
+        shell: bash
+        run: |
+          set -euo pipefail
+          ${{ matrix.py }} scripts/build_xml.py
+          ${{ matrix.py }} scripts/validate_xml.py
+          ${{ matrix.py }} scripts/build_mpackage.py
+          ${{ matrix.py }} scripts/build_mpackage.py --check
+          ${{ matrix.py }} scripts/build_mpackage.py --inspect dist/arkadia_mudlet_arksylab.mpackage
+
+      - name: Download official Mudlet 5.0.1 archive
+        shell: bash
+        env:
+          ARCHIVE: ${{ matrix.archive }}
+        run: |
+          set -euo pipefail
+          base="https://github.com/Mudlet/Mudlet/releases/download/Mudlet-5.0.1"
+          curl -fL --retry 3 --max-time 300 -o "$ARCHIVE" "$base/$ARCHIVE"
+
+      - name: Verify sha256, extract official Mudlet and run offline native bundle probe on Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          PY: ${{ matrix.py }}
+          ARCHIVE: ${{ matrix.archive }}
+          ARCHIVE_SHA256: ${{ matrix.sha256 }}
+        run: |
+          set -euo pipefail
+          BIN=$(${PY} scripts/prepare_official_mudlet.py --archive "$ARCHIVE" --sha256 "$ARCHIVE_SHA256" --dest build/mudlet-official)
+          echo "Mudlet binary: $BIN"
+          xvfb-run -a -s "-screen 0 1600x1000x24" "$BIN" --version
+          xvfb-run -a -s "-screen 0 1600x1000x24" ${PY} tests/native/native_bundle_probe.py --mudlet "$BIN" --mpackage dist/arkadia_mudlet_arksylab.mpackage --work build/probe-work --keep-work
+
+      - name: Verify sha256, extract official Mudlet and run offline native bundle probe on Windows or macOS
+        if: runner.os != 'Linux'
+        shell: bash
+        env:
+          PY: ${{ matrix.py }}
+          ARCHIVE: ${{ matrix.archive }}
+          ARCHIVE_SHA256: ${{ matrix.sha256 }}
+        run: |
+          set -euo pipefail
+          BIN=$(${PY} scripts/prepare_official_mudlet.py --archive "$ARCHIVE" --sha256 "$ARCHIVE_SHA256" --dest build/mudlet-official)
+          echo "Mudlet binary: $BIN"
+          ${PY} tests/native/native_bundle_probe.py --mudlet "$BIN" --mpackage dist/arkadia_mudlet_arksylab.mpackage --work build/probe-work --keep-work
+
+      - name: Keep bundle probe logs on failure
+        if: failure()
+        # actions/upload-artifact v4.4.3 (sha pinned)
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808
+        with:
+          name: native-bundle-probe-${{ matrix.os }}
+          path: build/probe-work
+          if-no-files-found: ignore

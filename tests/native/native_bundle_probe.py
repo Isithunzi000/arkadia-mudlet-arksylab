@@ -1,0 +1,334 @@
+#!/usr/bin/env python3
+"""Offline real-Mudlet probe verifying bundled native KDF inside an installed .mpackage.
+
+Runs on Linux, Windows and macOS using only Python stdlib. Launches official Mudlet with
+--offline, blocks Lua downloadFile/openUrl, pre-seeds updater cache, installs .mpackage and
+asserts:
+  1. native_loader.load from <getMudletHomeDir()>/<package>/native succeeds in real Mudlet;
+  2. kdf manager with that native module reports modeLabel() == 'native';
+  3. fresh /arksylab haslo derives key synchronously (< 2 s CPU) and prints pass.set only;
+  4. keyed decideSend encodes immediately after haslo (kind == 'game');
+  5. /arksylab pomoc includes /arksylab aktualizuj;
+  6. zero sysLuaError entries during probe.
+
+Never connects to any game server and never contacts external URLs.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import shutil
+import signal
+import struct
+import subprocess
+import sys
+import tempfile
+import time
+import xml.sax.saxutils as xml_escape
+from pathlib import Path
+
+PROFILE_NAME = "AsylProbe"
+
+
+def qstring(value: str) -> bytes:
+    encoded = value.encode("utf-16-be")
+    return struct.pack(">I", len(encoded)) + encoded
+
+
+def profile_xml(script: str) -> str:
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<!DOCTYPE MudletPackage>\n'
+        '<MudletPackage version="1.001">\n'
+        '<ScriptPackage><Script isActive="yes" isFolder="no"><name>ArkSylab native bundle probe</name>'
+        '<eventHandlerList /><script>'
+        + xml_escape.escape(script)
+        + '</script></Script></ScriptPackage>\n'
+        '</MudletPackage>\n'
+    )
+
+
+def lua_literal(value: str) -> str:
+    import json
+    return json.dumps(value, ensure_ascii=True)
+
+
+def build_script(work: str, mpackage: str) -> str:
+    result_path = (work + "/result.txt").replace("\\", "/")
+    lua_err_path = (work + "/lua_errors.log").replace("\\", "/")
+    tpl = r'''
+local resultPath = __RESULT_PATH__
+local luaErrPath = __LUA_ERR_PATH__
+downloadFile = function() return false end
+openUrl = function() return false end
+
+local function appendFile(path, text)
+  local f = io.open(path, "ab")
+  if f then f:write(text); f:close() end
+end
+
+local function writeResult(text)
+  local tmp = resultPath .. ".tmp"
+  local f = io.open(tmp, "wb")
+  if f then f:write(text); f:close() end
+  pcall(os.remove, resultPath)
+  pcall(os.rename, tmp, resultPath)
+end
+
+registerAnonymousEventHandler("sysLuaError", function(...)
+  local parts = {}
+  for _, v in ipairs({ ... }) do parts[#parts + 1] = tostring(v) end
+  appendFile(luaErrPath, table.concat(parts, " | ") .. "\n")
+end)
+
+local started = false
+registerAnonymousEventHandler("sysLoadEvent", function()
+  if started then return end
+  started = true
+  tempTimer(0.3, function()
+    local home = getMudletHomeDir()
+    local cache = home .. "/arkadia_mudlet_arksylab_update_cache.lua"
+    local cf = io.open(cache, "wb")
+    if cf then
+      cf:write('return { ["lastCheck"] = ' .. tostring(os.time()) .. ', ["knownLatest"] = "0.0.1" }\n')
+      cf:close()
+    end
+
+    local okPkg, errPkg = installPackage(__MPACKAGE__)
+    if not okPkg then
+      writeResult("PROBE_FAIL installPackage: " .. tostring(errPkg))
+      return
+    end
+
+    tempTimer(1.5, function()
+      local okRun, errRun = xpcall(function()
+        if type(rawget(_G, "arksylab")) ~= "table" or arksylab.app == nil or not arksylab.app.isStarted() then
+          error("arksylab app not started after package install")
+        end
+        local app = arksylab.app
+        local baseDir = home .. "/arkadia_mudlet_arksylab/native"
+        local nl = require("arksylab.native_loader")
+        local m, lerr = nl.load({ baseDir = baseDir })
+        if not m then
+          error("native_loader failed from installed package: " .. tostring(lerr))
+        end
+
+        local timers = { set = function(s, f) return tempTimer(s, f) end, kill = function(id) pcall(killTimer, id) end }
+        local mgr = require("arksylab.kdf").new({ native = m, timers = timers })
+        if mgr:modeLabel() ~= "native" then
+          error("expected modeLabel native, got " .. tostring(mgr:modeLabel()))
+        end
+        local mgrB = require("arksylab.kdf").new({ native = nil, timers = timers })
+        if mgrB:modeLabel() ~= "fallback_b" then
+          error("fallback manager modeLabel mismatch")
+        end
+
+        local state = app.getRuntime().getState()
+        local savedEcho = rawget(_G, "echo")
+        local captured = {}
+        rawset(_G, "echo", function(t)
+          captured[#captured + 1] = tostring(t)
+          if savedEcho then savedEcho(t) end
+        end)
+        local c0 = os.clock()
+        app.handleCommandInput("/arksylab haslo ProbeNative-101")
+        local elapsedMs = (os.clock() - c0) * 1000
+        rawset(_G, "echo", savedEcho)
+
+        local key = state.getKey()
+        if type(key) ~= "string" or #key ~= 32 then
+          error("native session key not ready synchronously after haslo (elapsedMs=" .. tostring(elapsedMs) .. ")")
+        end
+        if elapsedMs > 2000 then
+          error("native derivation unexpectedly slow ms=" .. tostring(elapsedMs))
+        end
+        local mMsg = require("arksylab.messages")
+        local joined = table.concat(captured, "\n")
+        if not joined:find(mMsg.translate("pass.set", {}, "pl"), 1, true) then
+          error("pass.set confirmation missing in captured output")
+        end
+        if joined:find(mMsg.translate("pass.deriving", {}, "pl"), 1, true) then
+          error("unexpected pending deriving message on synchronous native path")
+        end
+
+        local sendMod = require("arksylab.adapter.send")
+        local dec = sendMod.decideSend("powiedz natychmiast", "keyed", {
+          profile = require("arksylab.profile.arkadia").arkadiaProfile,
+          hasPassphrase = function() return state.hasPassphrase() end,
+          isDerivingKey = function() return state.isDerivingKey() end,
+          getKey = function() return state.getKey() end,
+          getDialectId = function() return state.getDialectId() end,
+        })
+        if type(dec) ~= "table" or dec.kind ~= "game" then
+          error("keyed decideSend failed immediately after haslo")
+        end
+
+        local helpLines = {}
+        require("arksylab.adapter.commands").runPluginCommand("pomoc", {
+          profile = require("arksylab.profile.arkadia").arkadiaProfile,
+          outputPrint = function(l) helpLines[#helpLines + 1] = l end,
+        })
+        if not table.concat(helpLines, "\n"):find("/arksylab aktualizuj", 1, true) then
+          error("help missing /arksylab aktualizuj")
+        end
+
+        writeResult(string.format("PROBE_OK native=1 key=1 help=1 cpuMs=%.1f", elapsedMs))
+      end, debug.traceback)
+      if not okRun then
+        writeResult("PROBE_FAIL " .. tostring(errRun))
+      end
+    end)
+  end)
+end)
+'''
+    return (
+        tpl.replace("__RESULT_PATH__", lua_literal(result_path))
+        .replace("__LUA_ERR_PATH__", lua_literal(lua_err_path))
+        .replace("__MPACKAGE__", lua_literal(mpackage.replace("\\", "/")))
+    )
+
+
+def find_binary(mudlet_arg: str) -> str:
+    p = Path(mudlet_arg)
+    if p.is_file():
+        return str(p)
+    raise SystemExit("mudlet binary not found: " + mudlet_arg)
+
+
+def terminate_process(proc: subprocess.Popen) -> None:
+    if proc.poll() is not None:
+        return
+    try:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True, timeout=20)
+        else:
+            os.killpg(proc.pid, signal.SIGKILL)
+    except Exception:
+        try:
+            proc.kill()
+        except Exception:
+            pass
+    try:
+        proc.wait(timeout=15)
+    except Exception:
+        pass
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--mudlet", required=True)
+    ap.add_argument("--mpackage", required=True)
+    ap.add_argument("--work", default=None)
+    ap.add_argument("--keep-work", action="store_true")
+    args = ap.parse_args()
+
+    mudlet_bin = find_binary(args.mudlet)
+    mpackage = os.path.abspath(args.mpackage)
+    if not os.path.isfile(mpackage):
+        raise SystemExit("mpackage not found: " + mpackage)
+
+    work = args.work or tempfile.mkdtemp(prefix="arksylab-bundle-probe-")
+    work = os.path.abspath(work)
+    os.makedirs(work, exist_ok=True)
+    home = os.path.join(work, "home")
+    os.makedirs(home, exist_ok=True)
+    tmp_dir = os.path.join(work, "tmp")
+    os.makedirs(tmp_dir, exist_ok=True)
+
+    config_roots = [
+        os.path.join(home, ".config", "mudlet"),
+        os.path.join(home, ".config", "Mudlet"),
+        os.path.join(home, "AppData", "Roaming", "mudlet"),
+        os.path.join(home, "AppData", "Roaming", "Mudlet"),
+        os.path.join(home, "AppData", "Roaming", "Mudlet", "mudlet"),
+        os.path.join(home, "AppData", "Roaming", "mudlet", "Mudlet"),
+        os.path.join(home, "Library", "Application Support", "mudlet"),
+        os.path.join(home, "Library", "Application Support", "Mudlet"),
+        os.path.join(home, "Library", "Application Support", "Mudlet", "mudlet"),
+    ]
+    for croot in config_roots:
+        cur = os.path.join(croot, "profiles", PROFILE_NAME, "current")
+        os.makedirs(cur, exist_ok=True)
+        base = os.path.join(croot, "profiles", PROFILE_NAME)
+        with open(os.path.join(cur, "2026-01-01#00-00-00.xml"), "w", encoding="utf-8") as f:
+            f.write(profile_xml(build_script(work, mpackage)))
+        with open(os.path.join(base, "url"), "wb") as f:
+            f.write(qstring("127.0.0.1"))
+        with open(os.path.join(base, "port"), "wb") as f:
+            f.write(qstring("0"))
+        with open(os.path.join(croot, "Mudlet.ini"), "w", encoding="utf-8") as f:
+            f.write("[DBLSQD]\nautoDownload=false\n")
+
+    env = dict(os.environ)
+    env.update({
+        "HOME": home,
+        "USERPROFILE": home,
+        "APPDATA": os.path.join(home, "AppData", "Roaming"),
+        "LOCALAPPDATA": os.path.join(home, "AppData", "Local"),
+        "XDG_CONFIG_HOME": os.path.join(home, ".config"),
+        "XDG_DATA_HOME": os.path.join(home, ".local", "share"),
+        "TMPDIR": tmp_dir,
+        "TEMP": tmp_dir,
+        "TMP": tmp_dir,
+        "MUDLET_TEST_MODE": "1",
+        "LIBGL_ALWAYS_SOFTWARE": "1",
+        "QT_LOGGING_RULES": "*.debug=false",
+    })
+
+    result_file = os.path.join(work, "result.txt")
+    mudlet_log = os.path.join(work, "mudlet.out")
+    proc = None
+    try:
+        with open(mudlet_log, "wb") as lf:
+            kwargs = {"cwd": work, "env": env, "stdout": lf, "stderr": subprocess.STDOUT}
+            if os.name != "nt":
+                kwargs["start_new_session"] = True
+            else:
+                kwargs["creationflags"] = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+            proc = subprocess.Popen(
+                [mudlet_bin, "--mirror", "--offline", "--profile", PROFILE_NAME],
+                **kwargs,
+            )
+        deadline = time.monotonic() + 150
+        text = ""
+        while time.monotonic() < deadline:
+            if os.path.isfile(result_file):
+                text = Path(result_file).read_text("utf-8", errors="replace").strip()
+                if text:
+                    break
+            if proc.poll() is not None:
+                time.sleep(2.0)
+                if os.path.isfile(result_file):
+                    text = Path(result_file).read_text("utf-8", errors="replace").strip()
+                    if text:
+                        break
+                raise RuntimeError("mudlet exited early rc=" + str(proc.returncode))
+            time.sleep(0.5)
+
+        if not text:
+            raise RuntimeError("timeout waiting for probe result after 150s")
+
+        lua_err_file = os.path.join(work, "lua_errors.log")
+        lua_errs = Path(lua_err_file).read_text("utf-8", errors="replace").strip() if os.path.isfile(lua_err_file) else ""
+        print("[bundle-probe] result:", text, flush=True)
+        print("[bundle-probe] lua_errors:", lua_errs or "(none)", flush=True)
+        if lua_errs:
+            raise RuntimeError("sysLuaError recorded during probe: " + lua_errs)
+        if not text.startswith("PROBE_OK "):
+            raise RuntimeError("probe reported failure: " + text)
+        return 0
+    except Exception as exc:
+        print("[bundle-probe] ERROR:", exc, file=sys.stderr, flush=True)
+        if os.path.isfile(mudlet_log):
+            tail = Path(mudlet_log).read_text("utf-8", errors="replace").splitlines()[-40:]
+            print("[bundle-probe] mudlet.out tail:", "\n".join(tail), file=sys.stderr, flush=True)
+        return 1
+    finally:
+        if proc is not None:
+            terminate_process(proc)
+        if not args.keep_work and os.path.isdir(work):
+            shutil.rmtree(work, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

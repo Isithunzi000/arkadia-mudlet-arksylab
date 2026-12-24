@@ -48,6 +48,10 @@ function Manager:modeLabel()
   return "fallback_b"
 end
 
+function Manager:isBusy()
+  return not self.closed and self.activeTask ~= nil
+end
+
 function Manager:cancel()
   self.generation = self.generation + 1
   if self.timerId ~= nil then

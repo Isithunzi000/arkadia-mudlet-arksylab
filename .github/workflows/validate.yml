@@ -4,7 +4,11 @@ name: Validate XML
   push:
 
 jobs:
+  native-libs:
+    uses: ./.github/workflows/native-libs.yml
+
   validate:
+    needs: native-libs
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -16,6 +20,22 @@ jobs:
 
       - name: Validate XML well-formedness
         run: python3 scripts/validate_xml.py
+
+      - name: Download native-linux artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: native-linux
+          path: build/native/linux
+      - name: Download native-windows artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: native-windows
+          path: build/native/windows
+      - name: Download native-macos artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: native-macos
+          path: build/native/macos
 
       - name: Metadata check
         run: python3 scripts/check_metadata.py

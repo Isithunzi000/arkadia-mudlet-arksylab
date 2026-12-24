@@ -60,11 +60,13 @@ function M.new(env, opts)
 
   local function requestGmcp(pkg)
     if type(env.sendGMCP) ~= 'function' or type(pkg) ~= 'string' then return false end
-    local low = pkg:lower()
-    local canonical = pkg
-    if low == 'char.info' then canonical = 'Char.Info'
-    elseif low == 'char.options' then canonical = 'Char.Options' end
-    local ok, r = pcall(env.sendGMCP, canonical, '{}')
+    local ok, r = pcall(env.sendGMCP, pkg:lower())
+    return ok and r ~= false
+  end
+
+  local function enableObjectsModule()
+    if type(env.sendGMCP) ~= 'function' then return false end
+    local ok, r = pcall(env.sendGMCP, 'Core.Supports.Add', '["Objects"]')
     return ok and r ~= false
   end
 
@@ -92,7 +94,7 @@ function M.new(env, opts)
     outputPrint = printLine,
     openColors = function(scope) if colorsPopupRef then return colorsPopupRef.open(scope) end return false end,
     colorsChanged = function() if colorsPopupRef and colorsPopupRef.isOpen() then colorsPopupRef.refresh() end end,
-    getMirrorRace = function() local ci = gmcpField('Char', 'Info'); return type(ci) == 'table' and ci.race or nil end,
+    getMirrorRace = function() local ci = gmcpField('char', 'info'); return type(ci) == 'table' and ci.race or nil end,
     native = nativeMod,
     kdfOpts = {
       native = nativeMod,
@@ -225,39 +227,44 @@ function M.new(env, opts)
 
     transportMod.init(env)
 
-    registerEvent('gmcp.Char.Info', function()
+    registerEvent('gmcp.char.info', function()
       if destroyed then return end
-      handleCharInfoPayload(gmcpField('Char', 'Info'))
+      handleCharInfoPayload(gmcpField('char', 'info'))
     end)
-    registerEvent('gmcp.Char.Options', function()
+    registerEvent('gmcp.char.options', function(ev, fullKey)
       if destroyed then return end
-      local p = gmcpField('Char', 'Options')
-      if type(p) == 'table' then rt.handleGmcpOptionsPackage('Char.Options', p) end
+      if fullKey ~= 'gmcp.char.options' then return end
+      local p = gmcpField('char', 'options')
+      if type(p) == 'table' then rt.handleGmcpOptionsPackage('char.options', p) end
     end)
-    registerEvent('gmcp.Objects.Nums', function()
+    registerEvent('gmcp.objects.nums', function()
       if destroyed then return end
-      local p = gmcpField('Objects', 'Nums')
-      if type(p) == 'table' then rt.handleGmcpObjects('Objects.Nums', p) end
+      local p = gmcpField('objects', 'nums')
+      if type(p) == 'table' then rt.handleGmcpObjects('objects.nums', p) end
     end)
-    registerEvent('gmcp.Objects.Data', function()
+    registerEvent('gmcp.objects.data', function()
       if destroyed then return end
-      local p = gmcpField('Objects', 'Data')
-      if type(p) == 'table' then rt.handleGmcpObjects('Objects.Data', p) end
+      local p = gmcpField('objects', 'data')
+      if type(p) == 'table' then rt.handleGmcpObjects('objects.data', p) end
     end)
+    registerEvent('sysProtocolEnabled', function(_, proto)
+      if proto == 'GMCP' then enableObjectsModule() end
+    end)
+    enableObjectsModule()
     registerEvent('sysUninstallPackage', function(_, name)
       if name == PACKAGE_NAME then api.destroy() end
     end)
     registerEvent('sysExitEvent', function() api.destroy() end)
 
     -- Seed from current GMCP mirror tables (important when package loads/reloads mid-session).
-    local ci = gmcpField('Char', 'Info')
+    local ci = gmcpField('char', 'info')
     if type(ci) == 'table' then handleCharInfoPayload(ci) end
-    local onums = gmcpField('Objects', 'Nums')
-    if type(onums) == 'table' then rt.handleGmcpObjects('Objects.Nums', onums) end
-    local odata = gmcpField('Objects', 'Data')
-    if type(odata) == 'table' then rt.handleGmcpObjects('Objects.Data', odata) end
-    local copts = gmcpField('Char', 'Options')
-    if type(copts) == 'table' then rt.handleGmcpOptionsPackage('Char.Options', copts) end
+    local onums = gmcpField('objects', 'nums')
+    if type(onums) == 'table' then rt.handleGmcpObjects('objects.nums', onums) end
+    local odata = gmcpField('objects', 'data')
+    if type(odata) == 'table' then rt.handleGmcpObjects('objects.data', odata) end
+    local copts = gmcpField('char', 'options')
+    if type(copts) == 'table' then rt.handleGmcpOptionsPackage('char.options', copts) end
 
     if type(env.tempTimer) == 'function' and startupDelaySec and startupDelaySec >= 0 then
       updaterStartTimer = env.tempTimer(startupDelaySec, function()

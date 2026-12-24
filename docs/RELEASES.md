@@ -2,6 +2,18 @@
 
 Notatki poniżej są pobierane automatycznie przez workflow wydania do opisu GitHub Release.
 
+## v1.0.1
+
+Wydanie poprawek komunikatów, echa, pomocy i obsługi GMCP oraz dołączenia bibliotek natywnych do paczki:
+- hasło: komunikat o ustawieniu hasła pojawia się raz i dopiero po zakończeniu wyprowadzenia klucza — tak samo przy natywnym module KDF, jak i przy wolniejszym liczeniu w czystym Lua; podczas liczenia wyświetlany jest komunikat o trwaniu obliczeń, a błąd liczenia ma własny komunikat błędu;
+- hasło: ponowne podanie tego samego hasła w trakcie aktywnego liczenia nie uruchamia liczenia od nowa, a ponowne użycie tego samego hasła przy zapamiętanym kluczu nie liczy klucza ponownie; `ash` wysłane w trakcie liczenia klucza jest odmawiane z dedykowanym komunikatem zamiast błędnego komunikatu o braku hasła;
+- `echo`: domyślnie włączone (`on`) z zachowaniem jawnego wyboru `off` po ponownym uruchomieniu profilu; przy `echo on` w buforze zostają dwie pełne linie — surowa linia z pełnym prefiksem mowy i pod nią linia rozkodowana z tym samym prefiksem (kolorowany jest tylko tekst z markerem), bez usuwania linii; przy `echo off` zostaje jedna pełna linia rozkodowana z prefiksem;
+- `/arksylab pomoc` zawiera komendę `/arksylab aktualizuj` i informację o domyślnym `echo on`;
+- GMCP: poprawiona wielkość liter nazw pakietów i zdarzeń (`char.info`, `char.options`, `objects.nums`, `objects.data`) odpowiadająca temu, co wysyła serwer Arkadii i jak nazywa zdarzenia Mudlet — dzięki temu ponownie działa wykrywanie rasy dla `dialekt auto`, odczyt zmian `char.options` oraz trwały zapis pliku ustawień postaci na dysku (klucz pochodny nie musi być liczony od nowa po restarcie klienta);
+- GMCP: filtr zdarzeń `char.options` ignoruje teraz komunikaty pochodne (`char.options.info`), `dialekt auto` przy nieznanym lustro rasy zgłasza oczekiwanie zamiast przedwcześnie ustawiać człowieka, żądania szerokości uwzględniają scalone opcje, a wtyczka aktywuje moduł `Objects` przez `Core.Supports.Add` bez włączania `Gmcp_msgs` (linie mowy pozostają na zwykłych liniach telnetu i trafiają do triggerów);
+- paczka `.mpackage` zawiera teraz natywne biblioteki KDF dla Linux x86_64, Windows x64 oraz macOS (universal2: Intel i Apple Silicon) z nazwami plików zawierającymi sumę SHA-256, co zapobiega blokadom nadpisania `.dll` w Windowsie przy aktualizacji; przy niepowodzeniu załadowania natywnego lub wadliwym manifeście wtyczka automatycznie liczy klucz w czystym Lua;
+- weryfikacja CI: kompilacja bibliotek natywnych na trzech systemach oraz test offline na oficjalnych binariach Mudlet 5.0.1 (Linux AppImage, instalator Windows x64, obrazy DMG macOS arm64 i x86_64) potwierdzający załadowanie modułu natywnego z paczki i natychmiastową gotowość klucza.
+
 ## v1.0.0
 
 Pierwsze wydanie portu ArkSylab dla klienta Mudlet:

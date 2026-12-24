@@ -36,7 +36,7 @@ def extract_release_notes(text, version):
     return "\n".join(out).strip()
 
 
-def main():
+def main(native_dir=None):
     with open(os.path.join(ROOT, "src", "arksylab", "version.lua"), encoding="ascii") as f:
         m = re.search(r'local ARKSYLAB_VERSION = "([^"]+)"', f.read())
     if not m:
@@ -46,7 +46,7 @@ def main():
         fail("version %r is not X.Y.Z" % version)
 
     with tempfile.TemporaryDirectory() as tmp:
-        mpkg, xml_path, _ = build_mpackage.build_zip(out_dir=tmp)
+        mpkg, xml_path, _ = build_mpackage.build_zip(out_dir=tmp, native_dir=native_dir)
         with open(xml_path, encoding="utf-8") as f:
             xml = f.read()
         mv = re.search(r'local PLUGIN_VERSION = "([^"]+)"', xml)
@@ -56,9 +56,10 @@ def main():
         if not mb or not re.fullmatch(r"\d{2}-\d{2}-\d{4}", mb.group(1)):
             fail("XML PLUGIN_BUILD stamp invalid")
         with zipfile.ZipFile(mpkg) as zf:
-            names = sorted(zf.namelist())
-            if names != sorted(["config.lua", "arkadia_mudlet_arksylab.xml", "LICENSE"]):
-                fail("unexpected zip entries: %r" % names)
+            try:
+                build_mpackage.inspect_zip(mpkg)
+            except SystemExit as exc:
+                fail("mpackage inspect failed: %s" % exc)
             cfg = zf.read("config.lua").decode("ascii")
         if not re.search(r'^version = "%s"$' % re.escape(version), cfg, re.MULTILINE):
             fail("config.lua version mismatch")
@@ -88,4 +89,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--native-dir", default=None)
+    args = ap.parse_args()
+    main(native_dir=args.native_dir)

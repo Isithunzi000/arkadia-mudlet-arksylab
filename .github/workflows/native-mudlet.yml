@@ -10,7 +10,11 @@ permissions:
   contents: read
 
 jobs:
+  native-libs:
+    uses: ./.github/workflows/native-libs.yml
+
   native-mudlet:
+    needs: native-libs
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -54,11 +58,32 @@ jobs:
           ./Mudlet.AppImage --appimage-extract
           xvfb-run -a "$PWD/squashfs-root/mudlet" --version
 
-      - name: Build native KDF module and package
+      - name: Build native KDF module for Linux
         shell: bash
         run: |
           set -euo pipefail
           python3 scripts/build_native.py
+
+      - name: Download native-linux artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: native-linux
+          path: build/native/linux
+      - name: Download native-windows artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: native-windows
+          path: build/native/windows
+      - name: Download native-macos artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: native-macos
+          path: build/native/macos
+
+      - name: Build package XML and mpackage with all native helpers
+        shell: bash
+        run: |
+          set -euo pipefail
           python3 scripts/build_xml.py
           python3 scripts/validate_xml.py
           python3 scripts/build_mpackage.py

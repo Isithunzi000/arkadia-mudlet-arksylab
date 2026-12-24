@@ -35,7 +35,7 @@ function M.createCharacterState(deps)
   local kr = deps.keyring or keyringMod.new({ store = store, kdf = deps.kdf, kdfOpts = deps.kdfOpts })
 
   local colors = { open = profile.defaultColors.open, keyed = profile.defaultColors.keyed }
-  local echoEnabled = false
+  local echoEnabled = true
   local dialectMode = 'auto'
   local manualRace = nil
   local learnedRace = nil
@@ -69,7 +69,7 @@ function M.createCharacterState(deps)
   local api = nil
 
   local function loadFromStorage()
-    echoEnabled = store:get(M.STORAGE_KEYS.echo) == true
+    echoEnabled = store:get(M.STORAGE_KEYS.echo) ~= false
 
     local storedColors = store:get(M.STORAGE_KEYS.colors)
     local oc = (type(storedColors) == 'table') and storedColors.open or nil
@@ -125,6 +125,8 @@ function M.createCharacterState(deps)
   function api.getDialectName() return currentDialectInfo().dialectName end
   function api.getDialectInfo() return currentDialectInfo() end
   function api.getKey() return kr:getKey() end
+  function api.getPassphrase() return kr:getPassphrase() end
+  function api.isDerivingKey() return kr:isDeriving() end
 
   function api.setEcho(value)
     echoEnabled = (value == true)

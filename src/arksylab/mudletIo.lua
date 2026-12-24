@@ -41,28 +41,29 @@ function M.applySpeechDecision(decision, deps)
   if not selFn or not repFn or not fgFn or not deselFn then return false end
 
   local prefix = decision.prefixText
-  local fromChar = utf8Mod.utf16Length(prefix)
-  local payloadChars = utf8Mod.utf16Length(decision.lineText) - fromChar
-  if payloadChars <= 0 then return false end
-
   local cleanRep = (decision.replacement:gsub('[\r\n]', ' '))
   if cleanRep == '' then return false end
   local r, g, b = M.parseHexColor(decision.colorHex, DEFAULT_OPEN_HEX)
 
-  local okSel, selRes = pcall(selFn, fromChar, payloadChars)
+  local selFrom, selLen, insertText, colorStart
+  if decision.alsoRaw == true then
+    local rawClean = (decision.lineText:gsub('[\r\n]', ' '))
+    selFrom = 0
+    selLen = utf8Mod.utf16Length(rawClean)
+    insertText = rawClean .. '\n' .. prefix .. cleanRep
+    colorStart = selLen + 1 + utf8Mod.utf16Length(prefix)
+  else
+    selFrom = utf8Mod.utf16Length(prefix)
+    selLen = utf8Mod.utf16Length(decision.lineText) - selFrom
+    insertText = cleanRep
+    colorStart = selFrom
+  end
+  if selLen <= 0 then return false end
+
+  local okSel, selRes = pcall(selFn, selFrom, selLen)
   if not okSel or selRes ~= true then
     pcall(deselFn)
     return false
-  end
-
-  local insertText, colorStart
-  if decision.alsoRaw == true then
-    local rawPart = (decision.lineText:sub(#prefix + 1):gsub('[\r\n]', ' '))
-    insertText = rawPart .. '\n' .. cleanRep
-    colorStart = fromChar + utf8Mod.utf16Length(rawPart) + 1
-  else
-    insertText = cleanRep
-    colorStart = fromChar
   end
 
   local okRep = pcall(repFn, insertText)

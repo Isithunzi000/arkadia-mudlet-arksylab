@@ -39,4 +39,8 @@ return {
   "test_transport",
   "test_app",
   "test_coverage_gaps",
+  "test_fix_gmcp",
+  "test_fix_echo",
+  "test_fix_pass",
+  "test_fix_help",
 }

@@ -296,8 +296,10 @@ function M.decideSend(argsText, mode, deps)
 
   local hasPass = true
   if type(deps.hasPassphrase) == 'function' then hasPass = deps.hasPassphrase() end
+  local keyDeriving = false
+  if type(deps.isDerivingKey) == 'function' then keyDeriving = deps.isDerivingKey() == true end
   local check = coreSend.checkSend({
-    profile = profile, carrier = carrier, text = text, mode = mode, hasPassphrase = hasPass,
+    profile = profile, carrier = carrier, text = text, mode = mode, hasPassphrase = hasPass, keyDeriving = keyDeriving,
   })
   if not check.ok then
     if check.code == coreSend.SEND_ERRORS.UNKNOWN_CARRIER then
@@ -306,6 +308,9 @@ function M.decideSend(argsText, mode, deps)
     end
     if check.code == coreSend.SEND_ERRORS.KEYED_NEEDS_PASSPHRASE then
       return refuse(translateOr('error.keyedNeedsPassphrase', {}, locale, 'Tryb haslowy wymaga hasla.'))
+    end
+    if check.code == coreSend.SEND_ERRORS.KEY_DERIVING then
+      return refuse(translateOr('error.keyedDeriving', {}, locale, 'Klucz jest jeszcze obliczany.'))
     end
     if check.code == coreSend.SEND_ERRORS.OVER_LIMIT then
       return refuse(translateOr('error.overLimit', {

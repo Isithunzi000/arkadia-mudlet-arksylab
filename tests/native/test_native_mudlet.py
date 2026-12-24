@@ -341,7 +341,7 @@ class NativeMudletTest(unittest.TestCase):
     def test_01_boot_package_identity_and_gmcp_char_info(self) -> None:
         for role, spec in PROFILES.items():
             self.assertEqual(self.query(role, "tostring(getMudletVersion(\"string\"))"), "5.0.1")
-            self.assertEqual(self.query(role, "tostring(require('arksylab.version'))"), "1.0.0")
+            self.assertEqual(self.query(role, "tostring(require('arksylab.version'))"), "1.0.1")
             self.assertEqual(self.query(role, "tostring(arksylab.app.isStarted())"), "true")
             self.assertEqual(self.query(role, "require('arksylab.transport').activeCounts().aliases"), "3")
             self.assertEqual(self.query(role, "require('arksylab.transport').activeCounts().triggers"), "1")
@@ -359,12 +359,19 @@ class NativeMudletTest(unittest.TestCase):
             )
             self.assertEqual(self.query(role, expr), "true")
 
-        self.ctrl_gmcp("B", "Objects.Nums", [101, 102])
-        self.ctrl_gmcp("B", "Objects.Data", {
+        self.ctrl_gmcp("B", "objects.nums", [101, 102])
+        self.ctrl_gmcp("B", "objects.data", {
             "101": {"desc": "Drewniany stol", "living": False, "hp": 0},
             "102": {"desc": "Srebrna laska", "living": False, "hp": 0},
         })
         self.wait_lua("B", "arksylab.app.getRuntime().getObjectsCount() == 2", 20)
+
+        # Plugin must enable Objects module via Core.Supports.Add and never enable Gmcp_msgs.
+        gmcp_rx = self.server_events("gmcp_rx")
+        adds_objects = [r for r in gmcp_rx if r.get("pkg", "").lower() == "core.supports.add" and "Objects" in r.get("body", "")]
+        self.assertTrue(adds_objects, f"expected Core.Supports.Add Objects in gmcp_rx, got {gmcp_rx[:20]}")
+        for row in gmcp_rx:
+            self.assertNotIn("Gmcp_msgs", row.get("body", "") + row.get("pkg", ""), "Gmcp_msgs must never be enabled")
 
         # Zero passive game polling commands: only width auto commands are allowed so far.
         cmds = [r["line"] for r in self.server_events("command")]
@@ -384,8 +391,8 @@ class NativeMudletTest(unittest.TestCase):
         self.assertEqual(width_cmds("B"), ["opcje szerokosc 0"], width_cmds("B"))
 
         # Partial Char.Options without screen_width and Char.Options.Info package must be ignored.
-        self.ctrl_gmcp("B", "Char.Options", {"some_other_option": "tak"})
-        self.ctrl_gmcp("B", "Char.Options.Info", {"screen_width": 55})
+        self.ctrl_gmcp("B", "char.options", {"some_other_option": "tak"})
+        self.ctrl_gmcp("B", "char.options.info", {"screen_width": 55})
         time.sleep(1.5)
         self.assertEqual(width_cmds("B"), ["opcje szerokosc 0"])
         self.assertEqual(self.query("B", self._width_store_expr("originalWidth", "120") + " and '120' or 'other'"), "120")
@@ -405,6 +412,7 @@ class NativeMudletTest(unittest.TestCase):
         )
 
     def test_04_open_cross_client_real_alias_and_buffer_order(self) -> None:
+        self.run_lua("B", "arksylab.app.getRuntime().getState().setEcho(false)")
         a_dialect = self.query("A", "tostring(arksylab.app.getRuntime().getState().getDialectId())")
         wire = self.query(
             "A",
@@ -448,10 +456,12 @@ class NativeMudletTest(unittest.TestCase):
         raw_as = [c for c in cmds_a if c == "as" or c.startswith("as ") or c == "ash" or c.startswith("ash ")]
         self.assertEqual(raw_as, [], f"raw as/ash commands leaked to server: {raw_as}")
 
-        # Sender echo default (echo off): A also sees decoded text and not raw wire on own echo line.
-        buf_a_tail = self.query("A", "return bufferText():gsub('%s+', ''):sub(-3000)")
-        self.assertNotIn(wire_no_ws, buf_a_tail)
-        self.assertIn(expected_compact, buf_a_tail)
+        # Sender echo default is now ON: A sees both own raw wire and decoded text with full prefix.
+        self.assertEqual(self.query("A", "tostring(arksylab.app.getRuntime().getState().getEcho())"), "true")
+        buf_a_tail = self.query("A", "return bufferText():gsub('%s+', ''):sub(-4000)")
+        self.assertIn(wire_no_ws, buf_a_tail, "default echo on keeps raw line for sender")
+        self.assertIn(expected_compact, buf_a_tail, "default echo on keeps decoded text for sender")
+        self.run_lua("B", "arksylab.app.getRuntime().getState().setEcho(true)")
 
     def test_05_echo_on_and_off_behavior(self) -> None:
         self.run_lua("A", "expandAlias('/arksylab echo on')")
@@ -487,6 +497,56 @@ class NativeMudletTest(unittest.TestCase):
         tail_off = self.query("A", "return bufferText():gsub('%s+', ''):sub(-1800)")
         self.assertNotIn("".join(wire2.split()), tail_off)
 
+    def test_05b_decoded_lines_keep_speaking_prefix_echo_on_and_off(self) -> None:
+        # Direct own-echo speaking line Mowisz: <wire> over real telnet into Mudlet buffer.
+        self.run_lua("A", "arksylab.app.getRuntime().getState().setEcho(true)")
+        self.run_lua("A", "assert(arksylab.app.getRuntime().getState().getEcho())")
+        d_id = int(self.query("A", "return arksylab.app.getRuntime().getState().getDialectId()"))
+        wire = self.query(
+            "A",
+            f"return ({self._codec_expr()}).encodeForSend('mowimy pelny prefiks', {{ mode = 'open', dialectId = {d_id} }}).wire",
+        )
+        rep_plain = self.query(
+            "A",
+            f"(function() local codec = {self._codec_expr()}; local res = codec.processLine('Mowisz: ' .. '{wire}', {{ defaultDialectId = {d_id} }}); return res.line end)()",
+        )
+        self.assertTrue(rep_plain.startswith("Mowisz: "), rep_plain)
+        self.ctrl_b64_text("A", "---PREFIX_ON_MARK---")
+        self.ctrl_b64_text("A", f"Mowisz: {wire}")
+        on_expr = (
+            "(function() local b = bufferLines(); local lastOn = 0; for i,l in ipairs(b) do if l == '---PREFIX_ON_MARK---' then lastOn = i end end; "
+            f"for i = lastOn, #b do if b[i] == {json.dumps(rep_plain)} then return true end end; return false end)()"
+        )
+        self.wait_lua("A", on_expr, 25)
+
+        # Whisper prefix Szepczesz do <cel>: with echo on must also appear on decoded second line.
+        wire_w = self.query(
+            "A",
+            f"return ({self._codec_expr()}).encodeForSend('szepczemytakze', {{ mode = 'open', dialectId = {d_id} }}).wire",
+        )
+        raw_w = f"Szepczesz do Alabastera: {wire_w}"
+        self.ctrl_b64_text("A", "---SZEP_ON_MARK---")
+        self.ctrl_b64_text("A", raw_w)
+        time.sleep(1.5)
+        lines_w = self.run_lua("A", "local b = bufferLines(); local out = {}; for i=math.max(1, #b-40), #b do if b[i] then out[#out+1] = b[i] end end; return table.concat(out, string.char(10))")
+        self.assertIn(raw_w, lines_w.splitlines(), "raw whisper line with prefix present")
+        found_decoded_w = False
+        for line in lines_w.splitlines():
+            if line.startswith("Szepczesz do Alabastera: w ArkSylab") and "szepczemytakze" in line:
+                found_decoded_w = True
+        self.assertTrue(found_decoded_w, f"decoded whisper line must keep Szepczesz prefix, tail lines:\n{lines_w}")
+
+        # echo off keeps prefix on single decoded line too.
+        self.run_lua("A", "arksylab.app.getRuntime().getState().setEcho(false)")
+        self.ctrl_b64_text("A", "---PREFIX_OFF_MARK---")
+        self.ctrl_b64_text("A", f"Mowisz: {wire}")
+        off_expr = (
+            "(function() local b = bufferLines(); local lastOff = 0; for i,l in ipairs(b) do if l == '---PREFIX_OFF_MARK---' then lastOff = i end end; "
+            f"for i = lastOff, #b do if b[i] == {json.dumps(rep_plain)} then return true end end; return false end)()"
+        )
+        self.wait_lua("A", off_expr, 25)
+        self.assertEqual(int(self.query("A", "tostring(delCount())")), 0, "no deleteLine used for replacements")
+
     def test_06_keyed_kdf_and_cross_client_roundtrip(self) -> None:
         # Measure real native loader availability inside this Mudlet 5.0.1 runtime.
         native_probe = self.query(
@@ -500,8 +560,14 @@ class NativeMudletTest(unittest.TestCase):
         print(f"[native] KDF without native .so modeLabel={kdf_mode}; app resolve native probe={native_probe}", flush=True)
         self.assertEqual(kdf_mode, "fallback_b")
 
-        # Ensure app session KDF uses fallback B (default package has no bundled .so in home native dirs).
-        # Real KDF with plugin parameters N=32768 in pure-Lua timer slices.
+        # Bundled native library inside .mpackage must load from package extraction dir on Linux.
+        bundled_probe = self.query(
+            "A",
+            "(function() local nl = require('arksylab.native_loader'); local base = getMudletHomeDir() .. '/arkadia_mudlet_arksylab/native'; "
+            "local m, err = nl.load({ baseDir = base }); return m and 'LOADED' or ('MISSING:' .. tostring(err)) end)()",
+        )
+        self.assertEqual(bundled_probe, "LOADED", f"bundled native .so should load from installed package: {bundled_probe}")
+
         self.run_lua("A", "expandAlias('/arksylab haslo Orzel-2048')")
         self.run_lua("B", "expandAlias('/arksylab haslo Orzel-2048')")
         self.wait_lua("A", "arksylab.app.getRuntime().getState().getKey() ~= nil", 180)
@@ -578,6 +644,68 @@ class NativeMudletTest(unittest.TestCase):
             40,
         )
 
+    def test_06b_fallback_deriving_messages_and_keyed_refusal_native(self) -> None:
+        body = (
+            "local stMod = require('arksylab.adapter.state')\n"
+            "local krMod = require('arksylab.keyring')\n"
+            "local kdfMod = require('arksylab.kdf')\n"
+            "local cmdA = require('arksylab.adapter.commands')\n"
+            "local sendMod = require('arksylab.adapter.send')\n"
+            "local mMod = require('arksylab.messages')\n"
+            "local ark = require('arksylab.profile.arkadia').arkadiaProfile\n"
+            "local store = require('arksylab.store').openMemory()\n"
+            "local kdf = kdfMod.new({ native = nil, timers = { set = function(s, f) return tempTimer(s, f) end, kill = function(id) pcall(killTimer, id) end } })\n"
+            "local kr = krMod.new({ store = store, kdf = kdf })\n"
+            "local state = stMod.createCharacterState({ store = store, keyring = kr })\n"
+            "local printed = {}\n"
+            "local cs = cmdA.createCommandState(state, nil)\n"
+            "local handler = cmdA.createArkSylabCommandHandler({ profile = ark, state = cs, outputPrint = function(l) printed[#printed + 1] = l end })\n"
+            "handler('/arksylab haslo TestWolnegoHasla-101')\n"
+            "local beforeCount = #printed\n"
+            "local sawDeriving = false\n"
+            "for _, l in ipairs(printed) do if l == mMod.translate('pass.deriving', {}, 'pl') then sawDeriving = true end end\n"
+            "local sawPrematureSet = false\n"
+            "for _, l in ipairs(printed) do if l == mMod.translate('pass.set', {}, 'pl') then sawPrematureSet = true end end\n"
+            "local dec = sendMod.decideSend('powiedz wtrakcieLiczenia', 'keyed', {\n"
+            "  profile = ark, hasPassphrase = function() return state.hasPassphrase() end,\n"
+            "  isDerivingKey = function() return state.isDerivingKey() end, getKey = function() return state.getKey() end, getDialectId = function() return 0 end })\n"
+            "local refuseOk = (dec.kind == 'refuse' and dec.message == mMod.translate('error.keyedDeriving', {}, 'pl'))\n"
+            "waitFor(function()\n"
+            "  if state.getKey() == nil then return false end\n"
+            "  local sawSetAfter = false\n"
+            "  for _, l in ipairs(printed) do if l == mMod.translate('pass.set', {}, 'pl') then sawSetAfter = true end end\n"
+            "  if not sawSetAfter then return false end\n"
+            "  local summary = table.concat({ tostring(sawDeriving), tostring(sawPrematureSet), tostring(refuseOk), tostring(sawSetAfter), tostring(state.getKey() ~= nil) }, '|')\n"
+            "  state.dispose()\n"
+            "  return summary\n"
+            "end, 180, 'fallback key ready', 0.2)\n"
+        )
+        res = self._exec_async("A", body, timeout=230)
+        self.assertEqual(res, "true|false|true|true|true", f"fallback deriving UX summary mismatch: {res}")
+
+    def test_06c_fallback_b_key_matches_native_scrypt_native(self) -> None:
+        body = (
+            "local kdfMod = require('arksylab.kdf')\n"
+            "local nl = require('arksylab.native_loader')\n"
+            "local sha = require('arksylab.sha256')\n"
+            "local genData = require('arksylab.gen_data')\n"
+            "local base = getMudletHomeDir() .. '/arkadia_mudlet_arksylab/native'\n"
+            "local m, err = nl.load({ baseDir = base })\n"
+            "assert(m ~= nil, tostring(err))\n"
+            "local kdf = kdfMod.new({ native = nil, timers = { set = function(s, f) return tempTimer(s, f) end, kill = function(id) pcall(killTimer, id) end } })\n"
+            "local fbKey = nil\n"
+            "kdf:derive('FallbackParity-1', function(key) fbKey = key end)\n"
+            "waitFor(function()\n"
+            "  if fbKey == nil then return false end\n"
+            "  local kd = genData.kdf\n"
+            "  local nativeKey = m.scrypt('FallbackParity-1', kd.salt, kd.N, kd.r, kd.p, kd.dkLen)\n"
+            "  local same = (sha.hashHex(fbKey) == sha.hashHex(nativeKey)) and #fbKey == 32\n"
+            "  kdf:teardown()\n"
+            "  return tostring(same)\n"
+            "end, 180, 'fallback parity key', 0.2)\n"
+        )
+        self.assertEqual(self._exec_async("A", body, timeout=230), "true")
+
     def test_07b_native_so_loader_probe_and_manager_mode_label(self) -> None:
         if not (self.native_stage / "linux").is_dir():
             raise AssertionError("build/native/linux missing: run scripts/build_native.py before native tests")
@@ -626,8 +754,8 @@ class NativeMudletTest(unittest.TestCase):
         self.assertIn("lasce", learned.lower())
 
         # Put matching object into passive objects store so buildPhrasePool sees its odmiana forms.
-        self.ctrl_gmcp("B", "Objects.Nums", [201])
-        self.ctrl_gmcp("B", "Objects.Data", {"201": {"desc": "srebrna laska", "living": True}})
+        self.ctrl_gmcp("B", "objects.nums", [201])
+        self.ctrl_gmcp("B", "objects.data", {"201": {"desc": "srebrna laska", "living": True}})
         self.wait_lua("B", "arksylab.app.getRuntime().getObjectsCount() >= 1", 15)
         time.sleep(0.3)
 
@@ -691,7 +819,7 @@ class NativeMudletTest(unittest.TestCase):
         self.assertIn(self.query("A", "tostring(getLabelText('arksylab_color_popup_bg'))"), ("false", "nil"))
 
         # Trigger real GMCP Char.Info delivery over wire so state loads persisted per-character store.
-        self.ctrl_gmcp("A", "Char.Info", {"name": "Alabaster", "race": "czlowiek", "id": 7001, "level": 12})
+        self.ctrl_gmcp("A", "char.info", {"name": "Alabaster", "race": "czlowiek", "id": 7001, "level": 12})
         self.wait_lua("A", "arksylab.app.getCharacterId() == 7001 and arksylab.app.getRuntime().getState().getColors().open == '#224466'", 30)
         self.assertEqual(self.query("A", "tostring(arksylab.app.getRuntime().getState().getColors().keyed)"), "#b48cff")
 

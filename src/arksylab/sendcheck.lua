@@ -9,6 +9,7 @@ M.SEND_ERRORS = {
   UNKNOWN_CARRIER = "UNKNOWN_CARRIER",
   OVER_LIMIT = "OVER_LIMIT",
   KEYED_NEEDS_PASSPHRASE = "KEYED_NEEDS_PASSPHRASE",
+  KEY_DERIVING = "KEY_DERIVING",
   RECIPIENT_NOT_FOUND = "RECIPIENT_NOT_FOUND",
 }
 
@@ -30,6 +31,9 @@ function M.checkSend(opts)
   if not carrierCheck.ok then return carrierCheck end
   local mode = opts.mode
   if mode ~= "open" and mode ~= "keyed" then error("unknown mode: " .. tostring(mode), 2) end
+  if mode == "keyed" and opts.keyDeriving == true then
+    return { ok = false, code = M.SEND_ERRORS.KEY_DERIVING }
+  end
   if mode == "keyed" and not opts.hasPassphrase then
     return { ok = false, code = M.SEND_ERRORS.KEYED_NEEDS_PASSPHRASE }
   end

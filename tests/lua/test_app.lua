@@ -132,6 +132,7 @@ return {
     local info = makeAppEnv(stub)
     local app = info.app
     app.start()
+    app.handleCommandInput('/arksylab echo off')
     app.handleCommandInput('/arksylab haslo tajne haslo testowe')
     local key = app.getRuntime().getState().getKey()
     assert(type(key) == 'string' and #key == 32, 'session key ready via native kdf')
@@ -179,9 +180,8 @@ return {
     local info = makeAppEnv(stub)
     local app = info.app
     app.start()
-    stub.fireEvent('gmcp.Char.Info', { id = 6001, race = 'czlowiek' }) -- payload from gmcp table if set
-    rawset(_G, 'gmcp', { Char = { Info = { id = 6001, race = 'czlowiek' } } })
-    stub.fireEvent('gmcp.Char.Info')
+    rawset(_G, 'gmcp', { char = { info = { id = 6001, race = 'czlowiek' } } })
+    stub.fireEvent('gmcp.char.info', 'gmcp.char.info')
     h.eq(app.getRuntime().getCharacterId(), 6001)
 
     local cmdAlias
@@ -243,13 +243,13 @@ return {
     local app = info.app
     app.start()
     rawset(_G, 'gmcp', {
-      Char = { Info = { id = 8001, race = 'elf' }, Options = { screen_width = 80 } },
-      Objects = { Nums = { 101 }, Data = { ['101'] = { desc = 'szary karczmarz', living = true } } },
+      char = { info = { id = 8001, race = 'elf' }, options = { screen_width = 80 } },
+      objects = { nums = { 101 }, data = { ['101'] = { desc = 'szary karczmarz', living = true } } },
     })
-    stub.fireEvent('gmcp.Char.Info')
-    stub.fireEvent('gmcp.Char.Options')
-    stub.fireEvent('gmcp.Objects.Nums')
-    stub.fireEvent('gmcp.Objects.Data')
+    stub.fireEvent('gmcp.char.info', 'gmcp.char.info')
+    stub.fireEvent('gmcp.char.options', 'gmcp.char.options')
+    stub.fireEvent('gmcp.objects.nums', 'gmcp.objects.nums')
+    stub.fireEvent('gmcp.objects.data', 'gmcp.objects.data')
 
     local foundSet0 = false
     for _, s in ipairs(stub.state.sends) do if s.cmd == 'opcje szerokosc 0' and s.show == false then foundSet0 = true end end
@@ -274,8 +274,8 @@ return {
     h.eq(app.getRuntime().getCharacterId(), nil)
     h.eq(io.open(info.charFile(7001), 'rb'), nil, 'no char file before id known')
 
-    rawset(_G, 'gmcp', { Char = { Info = { id = 7001, race = 'elf' } } })
-    stub.fireEvent('gmcp.Char.Info')
+    rawset(_G, 'gmcp', { char = { info = { id = 7001, race = 'elf' } } })
+    stub.fireEvent('gmcp.char.info', 'gmcp.char.info')
     h.eq(app.getRuntime().getCharacterId(), 7001)
     h.eq(app.getRuntime().getState().hasPassphrase(), false, 'pre-id passphrase from memory session is not leaked into char store')
     app.handleCommandInput('/arksylab haslo zapisane haslo chara')
@@ -305,11 +305,11 @@ return {
     local info = makeAppEnv(stub)
     local app = info.app
     app.start()
-    rawset(_G, 'gmcp', { Char = { Info = { id = 9001, race = 'elf' } } })
-    stub.fireEvent('gmcp.Char.Info')
+    rawset(_G, 'gmcp', { char = { info = { id = 9001, race = 'elf' } } })
+    stub.fireEvent('gmcp.char.info', 'gmcp.char.info')
     app.handleCommandInput('/arksylab kolory haslowe') -- opens popup on keyed target for char 9001
-    rawset(_G, 'gmcp', { Char = { Info = { id = 9002, race = 'gnom' } } })
-    stub.fireEvent('gmcp.Char.Info') -- switch to char 9002 while popup open
+    rawset(_G, 'gmcp', { char = { info = { id = 9002, race = 'gnom' } } })
+    stub.fireEvent('gmcp.char.info', 'gmcp.char.info') -- switch to char 9002 while popup open
     -- click a swatch on the still-built labels
     local clicked = false
     for name, lbl in pairs(stub.state.geyserLabels) do

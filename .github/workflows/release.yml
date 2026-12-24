@@ -16,9 +16,13 @@ permissions:
   contents: write
 
 jobs:
+  native-libs:
+    uses: ./.github/workflows/native-libs.yml
+
   release:
+    needs: native-libs
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Checkout repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -70,6 +74,22 @@ jobs:
             printf '%s\n' "$NOTES"
             echo "RELEASES_EOF"
           } >> "$GITHUB_OUTPUT"
+
+      - name: Download native-linux artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: native-linux
+          path: build/native/linux
+      - name: Download native-windows artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: native-windows
+          path: build/native/windows
+      - name: Download native-macos artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: native-macos
+          path: build/native/macos
 
       - name: Generate XML from sources
         run: python3 scripts/build_xml.py

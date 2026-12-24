@@ -1,7 +1,7 @@
 """Build the self-contained native arksylab_kdf module for Lua 5.1.
 
 Outputs:
-  build/native/<platform>/arksylab_kdf.<ext>
+  build/native/<platform>/arksylab_kdf_<sha12>.<ext> (hashed filename in manifest)
   build/native/<platform>/manifest.lua   (sha256, size, file, abi, version)
 With --with-lua also builds a standalone PUC Lua 5.1.5 interpreter into
   build/lua515/lua[.exe]  (with export of Lua symbols for package.loadlib tests).
@@ -11,6 +11,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -106,30 +107,57 @@ def build_native_lib(root=ROOT, plat=None):
     lua_src = ensure_lua_source(root)
     out_dir = root / "build" / "native" / plat
     out_dir.mkdir(parents=True, exist_ok=True)
-    lib_name = "arksylab_kdf" + EXT_BY_PLATFORM[plat]
-    out_lib = out_dir / lib_name
+    ext = EXT_BY_PLATFORM[plat]
+    out_lib = out_dir / ("arksylab_kdf" + ext)
     c_source = root / "native" / "arksylab_kdf.c"
     cc = pick_compiler(plat)
 
     common = [cc, "-O2", "-Wall", "-Wextra", "-Werror=implicit-function-declaration", "-I" + str(lua_src)]
     src_arg = str(c_source)
-    out_arg = ["-o", str(out_lib)]
     if plat == "linux":
-        cmd = common + ["-fPIC", "-shared", "-static-libgcc", src_arg] + out_arg
+        cmd = common + ["-fPIC", "-shared", "-static-libgcc", src_arg, "-o", str(out_lib)]
+        run_cmd(cmd)
     elif plat == "macos":
-        cmd = common + ["-fPIC", "-dynamiclib", "-undefined", "dynamic_lookup", src_arg] + out_arg
+        # Universal2 binary for both Intel (x86_64) and Apple Silicon (arm64) Mudlet.app builds.
+        tmp_x86 = out_dir / ".arksylab_kdf_x86_64.dylib"
+        tmp_arm = out_dir / ".arksylab_kdf_arm64.dylib"
+        tmp_uni = out_dir / ".arksylab_kdf_universal.dylib"
+        try:
+            for arch, tmp_out in (("x86_64", tmp_x86), ("arm64", tmp_arm)):
+                cmd = common + ["-arch", arch, "-mmacosx-version-min=11.0", "-fPIC", "-dynamiclib",
+                                "-undefined", "dynamic_lookup", src_arg, "-o", str(tmp_out)]
+                run_cmd(cmd)
+            run_cmd(["lipo", "-create", str(tmp_x86), str(tmp_arm), "-output", str(tmp_uni)])
+            archs_out = run_cmd(["lipo", "-archs", str(tmp_uni)]).stdout.split()
+            if set(archs_out) != {"x86_64", "arm64"}:
+                raise RuntimeError("universal dylib archs mismatch: " + " ".join(archs_out))
+            os.replace(str(tmp_uni), str(out_lib))
+            run_cmd(["codesign", "--force", "--sign", "-", str(out_lib)])
+        finally:
+            for tmp_p in (tmp_x86, tmp_arm, tmp_uni):
+                if tmp_p.exists():
+                    tmp_p.unlink()
     else:
-        cmd = common + ["-shared", "-static-libgcc", src_arg] + out_arg
+        cmd = common + ["-shared", "-static-libgcc", src_arg, "-o", str(out_lib)]
+        run_cmd(cmd)
 
-    run_cmd(cmd)
     data = out_lib.read_bytes()
     sha = hashlib.sha256(data).hexdigest()
+    lib_name = "arksylab_kdf_" + sha[:12] + ext
+    hashed_lib = out_dir / lib_name
+    if out_lib.name != lib_name:
+        os.replace(str(out_lib), str(hashed_lib))
+    # Remove stale helper binaries from earlier builds so artifact folders contain one pair.
+    for entry in out_dir.iterdir():
+        if entry.is_file() and entry.name != lib_name and re.match(r"^arksylab_kdf.*\.(so|dylib|dll)$", entry.name):
+            entry.unlink()
     manifest = (
         'return { ["abi"]="lua5.1", ["file"]=%s, ["sha256"]=%s, ["size"]=%d, ["version"]="1.0.0" }\n'
         % (json.dumps(lib_name), json.dumps(sha), len(data))
     )
-    (out_dir / "manifest.lua").write_text(manifest, encoding="ascii")
-    return out_lib, out_dir / "manifest.lua"
+    out_manifest = out_dir / "manifest.lua"
+    out_manifest.write_text(manifest, encoding="ascii")
+    return hashed_lib, out_manifest
 
 
 def build_test_lua(root=ROOT, plat=None):

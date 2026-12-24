@@ -89,16 +89,15 @@ return {
     h.eq(stub.state.bufferLine, prefix .. dec.replacement)
   end },
 
-  { name = "echo on (alsoRaw) keeps raw payload line and decoded text with exactly one embedded separator and colors decoded span", fn = function(stub)
+  { name = "echo on (alsoRaw) puts full raw line above full decoded line with prefix and colors decoded span", fn = function(stub)
     local dec = makeDecision({ alsoRaw = true })
     stub.setBufferLine(dec.lineText)
     h.eq(ioMod.applySpeechDecision(dec), true)
-    local rawPart = 'abac adac'
-    local expectedInsert = rawPart .. '\n' .. dec.replacement
+    local expectedInsert = dec.lineText .. '\n' .. dec.prefixText .. dec.replacement
     h.eq(stub.state.bufferOps[2].text, expectedInsert)
-    h.eq(stub.state.bufferLine, dec.prefixText .. expectedInsert)
+    h.eq(stub.state.bufferLine, expectedInsert)
     local c = stub.state.lastColoredRange
-    h.eq(c.from, u16(dec.prefixText) + u16(rawPart) + 1)
+    h.eq(c.from, u16(dec.lineText) + 1 + u16(dec.prefixText))
     h.eq(c.length, u16(dec.replacement))
     h.eq(stub.state.deleteLineCount, 0)
     h.eq(stub.state.selection, nil)

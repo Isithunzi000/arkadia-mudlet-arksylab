@@ -43,6 +43,10 @@ function Ring:canEncryptNow()
   return self.keyCache ~= nil and self.kdf:hasCsprng()
 end
 
+function Ring:isDeriving()
+  return (not self.closed) and self.keyCache == nil and self.kdf:isBusy() == true
+end
+
 function Ring:_deriveAndStore(pass, onDone)
   self.opSeq = self.opSeq + 1
   local myOp = self.opSeq
@@ -108,6 +112,11 @@ function Ring:setPassphrase(text, onDone)
   if text == "" then
     self:clear()
     if onDone then onDone(true, "cleared") end
+    return true
+  end
+
+  if self.keyCache ~= nil and self.passCache == text then
+    if onDone then onDone(true, "cached") end
     return true
   end
 

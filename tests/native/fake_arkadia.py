@@ -48,8 +48,8 @@ def parse_telnet_stream(buf: bytes) -> tuple[bytes, list[bytes], bytes]:
             if end < 0:
                 break
             sub = buf[i + 3:end]
-            if sub and sub[0] == GMCP:
-                gmcp.append(bytes(sub[1:]).strip(b"\x00 \t\r\n"))
+            if buf[i + 2] == GMCP:
+                gmcp.append(sub.strip(b"\x00 \t\r\n"))
             i = end + 2
         elif cmd in (WILL, WONT, DO, DONT):
             if i + 2 >= n:
@@ -95,7 +95,7 @@ class State:
 
     def send_char_info(self, sock: socket.socket) -> None:
         info = self.clients[sock]
-        self.send_gmcp(sock, "Char.Info", {
+        self.send_gmcp(sock, "char.info", {
             "name": info["name"], "race": info["race"], "id": info["char_id"], "level": 12,
         })
 
@@ -104,7 +104,7 @@ class State:
         payload = {"screen_width": info["screen_width"]}
         if extra:
             payload.update(extra)
-        self.send_gmcp(sock, "Char.Options", payload)
+        self.send_gmcp(sock, "char.options", payload)
 
     def bind_login(self, sock: socket.socket, role: str, char_id: int, name: str, race: str) -> None:
         with self.lock:
@@ -154,6 +154,7 @@ class State:
         low = pkg.lower()
         if low == "char.options":
             self.send_char_options(sock)
+            self.send_gmcp(sock, "char.options.info", {"screen_width": [0, 80, 120]})
         elif low == "char.info":
             self.send_char_info(sock)
 

@@ -34,6 +34,8 @@ function M.createCommandState(state, dialectAuto)
   function cs.getDialectId() return state.getDialectId() end
   function cs.getRace() return state.getRace() end
   function cs.setPassphrase(v, onDone) return state.setPassphrase(v, onDone) end
+  function cs.getPassphrase() return state.getPassphrase() end
+  function cs.isDerivingKey() return state.isDerivingKey() end
   function cs.resetPassphrase() state.resetPassphrase() end
   function cs.setColor(scope, hex) return state.setColor(scope, hex) end
   function cs.resetColors() state.resetColors() end
@@ -80,11 +82,25 @@ function M.runPluginCommand(argsText, deps)
       return
     end
     local value = table.concat(restTokens, ' ')
-    if value == '' or not state.setPassphrase(value, deps.onPassphraseDone) then
+    if value == '' then
       deps.outputPrint(USAGE_PASS)
       return
     end
-    deps.outputPrint(tr('pass.set'))
+    if state.isDerivingKey() and state.getPassphrase() == value then
+      deps.outputPrint(tr('pass.deriving'))
+      return
+    end
+    local doneCalled = false
+    local okSet = state.setPassphrase(value, function(ok)
+      doneCalled = true
+      if ok then
+        deps.outputPrint(tr('pass.set'))
+      else
+        deps.outputPrint(tr('pass.deriveFailed'))
+      end
+    end)
+    if not okSet then return end
+    if not doneCalled then deps.outputPrint(tr('pass.deriving')) end
     return
   end
 
@@ -92,7 +108,11 @@ function M.runPluginCommand(argsText, deps)
     local arg = (tokens[2] or ''):lower()
     if arg == '' or arg == 'auto' then
       local info = deps.onDialectAuto()
-      deps.outputPrint(tr('dialect.auto', { dialect = info.dialectName }))
+      if info.pending == true then
+        deps.outputPrint(tr('dialect.autoPending'))
+      else
+        deps.outputPrint(tr('dialect.auto', { dialect = info.dialectName }))
+      end
       return
     end
     local r = state.setDialectManual(arg)
@@ -177,7 +197,7 @@ function M.runPluginCommand(argsText, deps)
   end
 
   if sub ~= '' and coreCmd.matchCommand('help', sub) then
-    printText(deps, widthMod.buildHelp(profile, locale))
+    printText(deps, widthMod.buildHelp(profile, locale) .. '\n' .. tr('help.mudletExtra'))
     return
   end
 
