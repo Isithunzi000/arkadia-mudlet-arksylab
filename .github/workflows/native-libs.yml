@@ -142,6 +142,13 @@ jobs:
           xvfb-run -a -s "-screen 0 1600x1000x24" "$BIN" --version
           xvfb-run -a -s "-screen 0 1600x1000x24" ${PY} tests/native/native_bundle_probe.py --mudlet "$BIN" --mpackage dist/arkadia_mudlet_arksylab.mpackage --work build/probe-work --keep-work
 
+      - name: Build cursor colorspace test shim on macOS
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          clang -dynamiclib -arch "$(uname -m)" -mmacosx-version-min=11.0             tests/native/apple_cursor_colorspace_shim.c -o build/cursor_shim.dylib -framework CoreGraphics
+
       - name: Verify sha256, extract official Mudlet and run offline native bundle probe on Windows or macOS
         if: runner.os != 'Linux'
         shell: bash
@@ -153,7 +160,9 @@ jobs:
           set -euo pipefail
           BIN=$(${PY} scripts/prepare_official_mudlet.py --archive "$ARCHIVE" --sha256 "$ARCHIVE_SHA256" --dest build/mudlet-official)
           echo "Mudlet binary: $BIN"
-          ${PY} tests/native/native_bundle_probe.py --mudlet "$BIN" --mpackage dist/arkadia_mudlet_arksylab.mpackage --work build/probe-work --keep-work
+          SHIM_ARGS=()
+          if [ -f build/cursor_shim.dylib ]; then SHIM_ARGS+=(--shim build/cursor_shim.dylib); fi
+          ${PY} tests/native/native_bundle_probe.py --mudlet "$BIN" --mpackage dist/arkadia_mudlet_arksylab.mpackage --work build/probe-work --keep-work "${SHIM_ARGS[@]}"
 
       - name: Keep bundle probe logs on failure
         if: failure()

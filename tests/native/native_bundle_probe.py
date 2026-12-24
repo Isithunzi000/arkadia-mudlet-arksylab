@@ -218,6 +218,26 @@ end)
     )
 
 
+def prepare_apple_bundle_shim(mudlet_bin: str, shim_path: str, env_out: dict) -> None:
+    app_bundle = None
+    for parent in Path(mudlet_bin).parents:
+        if parent.suffix == ".app":
+            app_bundle = str(parent)
+            break
+    if app_bundle is None:
+        raise SystemExit("cannot locate .app bundle for " + mudlet_bin)
+    shim_abs = os.path.abspath(shim_path)
+    if not os.path.isfile(shim_abs):
+        raise SystemExit("shim dylib not found: " + shim_abs)
+    proc = subprocess.run(
+        ["codesign", "--force", "--deep", "--sign", "-", app_bundle],
+        capture_output=True, text=True, timeout=120,
+    )
+    if getattr(proc, "returncode", 0) != 0:
+        raise SystemExit("codesign failed: " + (proc.stderr or proc.stdout or ""))
+    env_out["DYLD_INSERT_LIBRARIES"] = shim_abs
+
+
 def find_binary(mudlet_arg: str) -> str:
     p = Path(mudlet_arg)
     if p.is_file():
@@ -255,6 +275,7 @@ def main() -> int:
     ap.add_argument("--mpackage", required=True)
     ap.add_argument("--work", default=None)
     ap.add_argument("--keep-work", action="store_true")
+    ap.add_argument("--shim", default=None)
     args = ap.parse_args()
 
     mudlet_bin = find_binary(args.mudlet)
@@ -327,6 +348,8 @@ def main() -> int:
 
     if sys.platform == "darwin":
         env["QT_MEDIA_BACKEND"] = os.environ.get("QT_MEDIA_BACKEND", "ffmpeg")
+        if args.shim:
+            prepare_apple_bundle_shim(mudlet_bin, args.shim, env)
 
     try:
         ver = subprocess.run(
