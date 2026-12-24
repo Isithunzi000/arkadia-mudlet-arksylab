@@ -270,29 +270,32 @@ def main() -> int:
     tmp_dir = os.path.join(work, "tmp")
     os.makedirs(tmp_dir, exist_ok=True)
 
-    config_roots = [
-        os.path.join(home, ".config", "mudlet"),
-        os.path.join(home, ".config", "Mudlet"),
-        os.path.join(home, "AppData", "Roaming", "mudlet"),
-        os.path.join(home, "AppData", "Roaming", "Mudlet"),
-        os.path.join(home, "AppData", "Roaming", "Mudlet", "mudlet"),
-        os.path.join(home, "AppData", "Roaming", "mudlet", "Mudlet"),
-        os.path.join(home, "Library", "Application Support", "mudlet"),
-        os.path.join(home, "Library", "Application Support", "Mudlet"),
-        os.path.join(home, "Library", "Application Support", "Mudlet", "mudlet"),
-    ]
-    for croot in config_roots:
-        cur = os.path.join(croot, "profiles", PROFILE_NAME, "current")
-        os.makedirs(cur, exist_ok=True)
-        base = os.path.join(croot, "profiles", PROFILE_NAME)
-        with open(os.path.join(cur, "2026-01-01#00-00-00.xml"), "w", encoding="utf-8") as f:
-            f.write(profile_xml(build_script(work, mpackage)))
-        with open(os.path.join(base, "url"), "wb") as f:
-            f.write(qstring("127.0.0.1"))
-        with open(os.path.join(base, "port"), "wb") as f:
-            f.write(qstring("0"))
-        with open(os.path.join(croot, "Mudlet.ini"), "w", encoding="utf-8") as f:
-            f.write("[DBLSQD]\nautoDownload=false\n")
+    conf_dir = os.path.join(work, "conf")
+    cur = os.path.join(conf_dir, "profiles", PROFILE_NAME, "current")
+    os.makedirs(cur, exist_ok=True)
+    prof_base = os.path.join(conf_dir, "profiles", PROFILE_NAME)
+    with open(os.path.join(cur, "2026-01-01#00-00-00.xml"), "w", encoding="utf-8") as f:
+        f.write(profile_xml(build_script(work, mpackage)))
+    with open(os.path.join(prof_base, "url"), "wb") as f:
+        f.write(qstring("127.0.0.1"))
+    with open(os.path.join(prof_base, "port"), "wb") as f:
+        f.write(qstring("0"))
+    with open(os.path.join(conf_dir, "Mudlet.ini"), "w", encoding="utf-8") as f:
+        f.write("[DBLSQD]\nautoDownload=false\n")
+
+    home_marker_dirs = [os.path.join(home, ".config", "mudlet")]
+    if os.name != "nt":
+        try:
+            import pwd
+            real_home = pwd.getpwuid(os.getuid()).pw_dir
+            home_marker_dirs.append(os.path.join(real_home, ".config", "mudlet"))
+        except Exception:
+            pass
+    conf_posix = Path(conf_dir).as_posix()
+    for mdir in home_marker_dirs:
+        os.makedirs(mdir, exist_ok=True)
+        with open(os.path.join(mdir, "portable.txt"), "w", encoding="utf-8") as mf:
+            mf.write(conf_posix + "\n")
 
     env = dict(os.environ)
     env.update({
@@ -306,6 +309,7 @@ def main() -> int:
         "TEMP": tmp_dir,
         "TMP": tmp_dir,
         "MUDLET_TEST_MODE": "1",
+        "MUDLET_PROFILES": PROFILE_NAME,
         "LIBGL_ALWAYS_SOFTWARE": "1",
         "QT_LOGGING_RULES": "*.debug=false",
     })
@@ -369,9 +373,16 @@ def main() -> int:
             print("[bundle-probe] progress:\n" + Path(prog_file).read_text("utf-8", errors="replace"), file=sys.stderr, flush=True)
         if sys.platform == "darwin":
             try:
+                script_in = (
+                    "target create " + mudlet_bin + "\n"
+                    + "settings set target.run-args --offline --profile=" + PROFILE_NAME + "\n"
+                    + "run\n"
+                    + "bt 60\n"
+                    + "quit\n"
+                )
                 ldbg = subprocess.run(
-                    ["lldb", "-b", "-o", "run", "-o", "bt", "-o", "quit", "--", mudlet_bin, "--offline", "--profile=" + PROFILE_NAME],
-                    cwd=work, env=env, capture_output=True, text=True, timeout=45,
+                    ["lldb"], input=script_in,
+                    cwd=work, env=env, capture_output=True, text=True, timeout=60,
                 )
                 ltxt = (ldbg.stdout or "") + "\n" + (ldbg.stderr or "")
                 print("[bundle-probe] lldb diagnostic tail:\n" + "\n".join(ltxt.splitlines()[-140:]), file=sys.stderr, flush=True)
@@ -386,7 +397,10 @@ def main() -> int:
                     ["log", "show", "--last", "4m", "--style", "compact", "--predicate", 'process == "mudlet" OR process == "ReportCrash"'],
                     capture_output=True, text=True, timeout=45,
                 )
-                print("[bundle-probe] log show tail:\n" + "\n".join((lg.stdout or "").splitlines()[-80:]), file=sys.stderr, flush=True)
+                all_lg = (lg.stdout or "").splitlines()
+                cfg_lines = [x for x in all_lg if "using config dir" in x or "qFatal" in x or "WARN" in x][:20]
+                print("[bundle-probe] config lines:\n" + "\n".join(cfg_lines), file=sys.stderr, flush=True)
+                print("[bundle-probe] log show tail:\n" + "\n".join(all_lg[-60:]), file=sys.stderr, flush=True)
             except Exception as lex:
                 print("[bundle-probe] log show failed: " + str(lex), file=sys.stderr, flush=True)
             for rep_root in (
