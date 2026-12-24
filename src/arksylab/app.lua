@@ -95,6 +95,7 @@ function M.new(env, opts)
     openColors = function(scope) if colorsPopupRef then return colorsPopupRef.open(scope) end return false end,
     colorsChanged = function() if colorsPopupRef and colorsPopupRef.isOpen() then colorsPopupRef.refresh() end end,
     getMirrorRace = function() local ci = gmcpField('char', 'info'); return type(ci) == 'table' and ci.race or nil end,
+    initialCharId = (function() local ci = gmcpField('char', 'info'); return type(ci) == 'table' and ci.id or nil end)(),
     native = nativeMod,
     kdfOpts = {
       native = nativeMod,

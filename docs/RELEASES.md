@@ -2,6 +2,17 @@
 
 Notatki poniżej są pobierane automatycznie przez workflow wydania do opisu GitHub Release.
 
+## v1.0.2
+
+Spójne komunikaty dialektu automatycznego z wtyczkami pozostałych klientów (biblioteka rdzenia `arksylab-js` pozostaje przypięta do `v1.2.0` bez zmian):
+- usunięty komunikat o trwającym ustalaniu rasy — po `/arksylab dialekt auto` przy nieznanej rasie w pamięci GMCP wtyczka cicho czeka na odpowiedź (do 3 s) i pokazuje wynik albo fallback;
+- komunikat `Ustawiono dialekt: <nazwa>.` wypisywany jest przy ręcznym wyborze dialektu, przy `dialekt auto` ze znaną rasą, po otrzymaniu znanej rasy w oknie 3 s (również dla `czlowiek`) oraz przy starcie w trybie auto;
+- nieudane auto-dobranie dialektu (upłynięcie 3 s bez odpowiedzi albo nieznana rasa w odpowiedzi) wypisuje `Auto dialekt niedostepne; fallback: czlowiek.` i ustawia dialekt `czlowiek` — komunikat pojawia się przy każdej kolejnej nieudanej próbie ręcznej, bez ucinania;
+- późna znana rasa po zakończeniu próby zmienia dialekt i pokazuje komunikat tylko wtedy, gdy zmienia się faktyczny dialekt; pakiety GMCP `char.info` w trybie ręcznym nigdy nie nadpisują wyboru gracza i nic nie wypisują;
+- przy starcie z zapisanym trybem ręcznym wtyczka wypisuje jeden komunikat z aktualnym dialektem, a przy przeładowaniu paczki w trakcie sesji z już dostępną rasą w GMCP komunikat startowy pojawia się dokładnie raz (bez podwójnego uruchamiania sesji tymczasowej);
+- gałąź komendy `dialekt auto` w module komend tylko deleguje do kontrolera dialektu, dzięki czemu komunikaty auto nie są nigdy drukowane dwa razy;
+- `README.md` przebudowany na układ zgodny z pozostałymi wtyczkami ArkSylab, bez bloku statusu wydania i bez numeru wersji w treści, z komendą `aktualizuj` w tabeli i opisie pomocy; sekcje deweloperskie przeniesione do końca tego pliku.
+
 ## v1.0.1
 
 Wydanie poprawek komunikatów, echa, pomocy i obsługi GMCP oraz dołączenia bibliotek natywnych do paczki:
@@ -25,3 +36,52 @@ Pierwsze wydanie portu ArkSylab dla klienta Mudlet:
 - okno kolorów Geyser (24 próbki, dwie linie podglądu, tryb otwarty/hasło, bez suwaka alfa) i komendy hex;
 - aktualizator ze statycznego `latest.json` z GitHub Releases (powiadomienie na starcie, instalacja tylko na komendę `/arksylab aktualizuj`).
 - rejestracja triggera i aliasów jako elementów tymczasowych Mudleta — bez zapisu w XML profilu i bez duplikatów po odinstalowaniu lub restarcie profilu (zweryfikowane testami natywnymi na oficjalnym Mudlecie 5.0.1).
+
+## Budowanie i testy lokalnie
+
+Artefakty powstają w katalogu `dist/` (katalog ignorowany przez git — nie jest commitowany):
+
+```sh
+python3 scripts/build_xml.py
+python3 scripts/validate_xml.py
+python3 scripts/check_metadata.py
+python3 scripts/build_mpackage.py
+python3 scripts/build_mpackage.py --check
+```
+
+Wynikiem są `dist/arkadia_mudlet_arksylab.xml` i `dist/arkadia_mudlet_arksylab.mpackage`. W `.mpackage` trafia
+9 wpisów: `config.lua` (bez pola `created`), XML z modułami `package.preload`, plik `LICENSE` oraz pary
+`manifest.lua` i binarium z nazwą zawierającą skrót SHA-256 w katalogach `native/linux`, `native/windows`
+i `native/macos` (domyślnie z `build/native` lub z katalogu podanego przez `--native-dir`). Przed budowaniem
+paczki ze wszystkimi trzema platformami trzeba przygotować te katalogi (robi to automatycznie przepływ
+`native-libs.yml` w CI). Wpisy zipa są posortowane z datą `(1980, 1, 1, 0, 0, 0)`, więc dwa buildy na tych
+samych plikach wejściowych mają identyczne SHA-256. Stempel daty aktualizuje się poleceniem
+`python3 scripts/stamp_build_date.py` przed wydaniem.
+
+```sh
+python3 scripts/build_native.py --with-lua
+python3 scripts/fetch_library.py
+python3 scripts/run_lua_tests.py
+node --test tests/node/*.test.mjs
+node --test tests/node_cross/*.test.mjs
+python3 -m unittest discover -s tests/python -p 'test_*.py'
+python3 scripts/check_hygiene.py
+```
+
+Zmienne `LUA_BIN` i `NODE_BIN` pozwalają wskazać konkretne binaria interpreterów. Pokrycie linii wykonywalnych
+Lua (wymagane 100%):
+
+```sh
+LUAC_BIN=/sciezka/do/luac LUA_BIN=/sciezka/do/lua5.1 python3 scripts/measure_coverage.py --min 100
+```
+
+Testy natywne na oficjalnym kliencie Mudlet 5.0.1 działają wyłącznie przeciwko lokalnemu serwerowi testowemu
+Telnet/GMCP na `127.0.0.1` (bez serwera gry online i bez kontaktu z katalogami wtyczek; `MUDLET_TEST_MODE=1`
+wyłącza wewnętrzne sprawdzanie aktualizacji klienta). Uruchomienie pod Linuksem:
+
+```sh
+python3 scripts/build_native.py
+python3 scripts/build_mpackage.py
+ARKSYLAB_MUDLET_BINARY=/sciezka/do/mudlet xvfb-run -a python3 tests/native/test_native_mudlet.py
+```
+

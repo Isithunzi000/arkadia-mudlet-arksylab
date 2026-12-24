@@ -170,7 +170,11 @@ function M.createRuntime(deps)
     currentSession = buildSession(currentCharId, memoryOnly)
   end
 
-  switchTo(nil, true)
+  if isValidCharId(deps.initialCharId) then
+    switchTo(deps.initialCharId, false)
+  else
+    switchTo(nil, true)
+  end
 
   local rt = {}
 

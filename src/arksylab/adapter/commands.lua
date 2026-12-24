@@ -107,12 +107,7 @@ function M.runPluginCommand(argsText, deps)
   if sub ~= '' and coreCmd.matchCommand('dialect', sub) then
     local arg = (tokens[2] or ''):lower()
     if arg == '' or arg == 'auto' then
-      local info = deps.onDialectAuto()
-      if info.pending == true then
-        deps.outputPrint(tr('dialect.autoPending'))
-      else
-        deps.outputPrint(tr('dialect.auto', { dialect = info.dialectName }))
-      end
+      deps.onDialectAuto()
       return
     end
     local r = state.setDialectManual(arg)

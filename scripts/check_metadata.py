@@ -11,8 +11,8 @@ import build_mpackage
 
 ROOT = build_mpackage.ROOT
 REQUIRED_README_SECTIONS = [
-    "## O wtyczce", "## Instalacja", "## Komendy", "## Wymagania",
-    "## Ograniczenia platformowe", "## Aktualizacje", "## Licencja",
+    "## Instalacja", "## Wysy\u0142ka i odbi\u00f3r", "## Komendy `/arksylab`",
+    "## Ostrze\u017cenia", "## Licencja",
 ]
 
 

@@ -1,4 +1,4 @@
--- Regression tests for help update info and pending auto dialect label.
+-- Regression tests for help update info and auto dialect command delegation.
 local cmdA = require("arksylab.adapter.commands")
 local m = require("arksylab.messages")
 local ark = require("arksylab.profile.arkadia").arkadiaProfile
@@ -33,8 +33,8 @@ return {
     end
   end },
 
-  { name = "dialect auto command prints pending notice when auto resolution is pending GMCP reply", fn = function()
-    local printed = {}
+  { name = "dialect auto command delegates to onDialectAuto and never prints notices itself", fn = function()
+    local printed, calls = {}, 0
     local state = {
       getDialectMode = function() return "auto" end,
       getDialectName = function() return "czlowiek" end,
@@ -42,15 +42,20 @@ return {
     local deps = {
       state = state,
       outputPrint = function(line) printed[#printed + 1] = line end,
-      onDialectAuto = function() return { pending = true, dialectName = "czlowiek" } end,
+      onDialectAuto = function()
+        calls = calls + 1
+        return { pending = true, dialectName = "czlowiek" }
+      end,
     }
     cmdA.runPluginCommand("dialekt auto", deps)
-    h.eq(#printed, 1)
-    h.eq(printed[1], m.translate("dialect.autoPending", {}, "pl"))
-    h.assertAsciiText(printed[1])
+    cmdA.runPluginCommand("dialekt", deps)
+    h.eq(calls, 2, "both auto forms invoke onDialectAuto")
+    h.eq(#printed, 0, "command must not print pending or dialect.auto notices")
 
-    printed[#printed + 1] = "MARK"
+    deps.onDialectAuto = function()
+      deps.outputPrint(m.translate("dialect.set", { dialect = "elf" }, "pl"))
+    end
     cmdA.runPluginCommand("dialekt auto", deps)
-    h.eq(printed[#printed], m.translate("dialect.autoPending", {}, "pl"))
+    h.deepEq(printed, { m.translate("dialect.set", { dialect = "elf" }, "pl") }, "controller output is not duplicated by command")
   end },
 }

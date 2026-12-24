@@ -336,12 +336,20 @@ class NativeMudletTest(unittest.TestCase):
         body = f"waitFor(function() local ok, v = pcall(function() return ({pred_expr}) end); return (ok and v) and v or false end, {timeout}, 'predicate', 0.1)"
         return self._exec_async(role, body, timeout + 20)
 
+    @staticmethod
+    def count_expr(text: str) -> str:
+        esc = text.replace("\\", "\\\\").replace("'", "\\'").replace(".", "%.")
+        return f"(function() local b = bufferText(); local _, n = b:gsub('{esc}', ''); return n end)()"
+
+    def count_in_buffer(self, role: str, text: str) -> int:
+        return int(self.query(role, self.count_expr(text)))
+
     # ----- scenarios -----
 
     def test_01_boot_package_identity_and_gmcp_char_info(self) -> None:
         for role, spec in PROFILES.items():
             self.assertEqual(self.query(role, "tostring(getMudletVersion(\"string\"))"), "5.0.1")
-            self.assertEqual(self.query(role, "tostring(require('arksylab.version'))"), "1.0.1")
+            self.assertEqual(self.query(role, "tostring(require('arksylab.version'))"), "1.0.2")
             self.assertEqual(self.query(role, "tostring(arksylab.app.isStarted())"), "true")
             self.assertEqual(self.query(role, "require('arksylab.transport').activeCounts().aliases"), "3")
             self.assertEqual(self.query(role, "require('arksylab.transport').activeCounts().triggers"), "1")
@@ -358,6 +366,20 @@ class NativeMudletTest(unittest.TestCase):
                 f"return tostring(arksylab.app.getRuntime().getState().getDialectId()) == tostring(want) end)()"
             )
             self.assertEqual(self.query(role, expr), "true")
+
+        # Auto dialect notices: manual switch announces dialect.set and auto with known mirror announces it too.
+        c0_a = self.count_in_buffer("A", "Ustawiono dialekt: elf.")
+        self.run_lua("A", "expandAlias('/arksylab dialekt elf')")
+        self.wait_lua("A", f"{self.count_expr('Ustawiono dialekt: elf.')} > {c0_a}", 10)
+        self.assertGreater(self.count_in_buffer("A", "Ustawiono dialekt: elf."), c0_a)
+        c0_ac = self.count_in_buffer("A", "Ustawiono dialekt: czlowiek.")
+        self.run_lua("A", "expandAlias('/arksylab dialekt auto')")
+        self.wait_lua("A", f"{self.count_expr('Ustawiono dialekt: czlowiek.')} > {c0_ac}", 10)
+        self.assertEqual(self.query("A", "tostring(arksylab.app.getRuntime().getState().getDialectMode())"), "auto")
+        c0_b = self.count_in_buffer("B", "Ustawiono dialekt: elf.")
+        self.run_lua("B", "expandAlias('/arksylab dialekt auto')")
+        self.wait_lua("B", f"{self.count_expr('Ustawiono dialekt: elf.')} > {c0_b}", 10)
+        self.assertEqual(self.query("B", "tostring(arksylab.app.getRuntime().getState().getDialectId())"), str(self.query("B", "(function() local s = require('arksylab.syllables').loadDefaultDialects(); return tostring(s.byKey['elf'].id) end)()")))
 
         self.ctrl_gmcp("B", "objects.nums", [101, 102])
         self.ctrl_gmcp("B", "objects.data", {

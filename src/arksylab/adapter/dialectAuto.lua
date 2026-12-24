@@ -17,7 +17,6 @@ function M.createDialectAutoController(deps)
   local timer = nil
   local started = false
   local destroyed = false
-  local fallbackWarned = false
   local unsubscribe = nil
 
   local function clearTimer()
@@ -37,9 +36,14 @@ function M.createDialectAutoController(deps)
     return type(race) == 'string' and profile.raceToDialectKey[race] ~= nil
   end
 
-  local function warnFallbackOnce()
-    if fallbackWarned or destroyed then return end
-    fallbackWarned = true
+  local function printSetDialect(dialectName)
+    if destroyed then return end
+    local msg = messagesMod.translate('dialect.set', { dialect = dialectName }, profile.locale)
+    if msg then deps.outputPrint(msg) end
+  end
+
+  local function warnFallback()
+    if destroyed then return end
     local fbName = profile.dialectNames[profile.fallbackDialectKey] or 'czlowiek'
     local msg = messagesMod.translate('dialect.fallback', { dialect = fbName }, profile.locale)
     if msg then deps.outputPrint(msg) end
@@ -47,7 +51,7 @@ function M.createDialectAutoController(deps)
 
   local function applyFallback()
     state.setDialectRace(nil)
-    warnFallbackOnce()
+    warnFallback()
   end
 
   local function onCharInfo(payload)
@@ -55,8 +59,13 @@ function M.createDialectAutoController(deps)
     if state.getDialectMode() ~= 'auto' then return end
     local race = (type(payload) == 'table') and payload.race or nil
     if isKnownRace(race) then
-      state.setDialectRace(race)
+      local hadTimer = (timer ~= nil)
+      local prevId = state.getDialectId()
+      local resolved = state.setDialectRace(race)
       clearTimer()
+      if hadTimer or resolved.dialectId ~= prevId then
+        printSetDialect(resolved.dialectName)
+      end
       return
     end
     if timer ~= nil then
@@ -88,10 +97,14 @@ function M.createDialectAutoController(deps)
       local u = deps.subscribeGmcpInfo(onCharInfo)
       if type(u) == 'function' then unsubscribe = u end
     end
-    if state.getDialectMode() ~= 'auto' then return end
+    if state.getDialectMode() ~= 'auto' then
+      printSetDialect(state.getDialectName())
+      return
+    end
     local mr = safeMirrorRace()
     if isKnownRace(mr) then
-      state.setDialectRace(mr)
+      local resolved = state.setDialectRace(mr)
+      printSetDialect(resolved.dialectName)
       return
     end
     beginRequest()
@@ -104,11 +117,11 @@ function M.createDialectAutoController(deps)
     if isKnownRace(mr) then
       clearTimer()
       local resolved = state.setDialectRace(mr)
+      printSetDialect(resolved.dialectName)
       return { dialectId = resolved.dialectId, dialectName = resolved.dialectName }
     end
     beginRequest()
-    info.pending = true
-    return info
+    return { dialectId = info.dialectId, dialectName = info.dialectName }
   end
 
   function ctrl.cancelPending() clearTimer() end

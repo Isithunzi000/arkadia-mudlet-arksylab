@@ -1,4 +1,5 @@
 local cmdA = require("arksylab.adapter.commands")
+local dialectAutoMod = require("arksylab.adapter.dialectAuto")
 local stMod = require("arksylab.adapter.state")
 local keyringMod = require("arksylab.keyring")
 local w = require("arksylab.width")
@@ -110,14 +111,16 @@ return {
     h.eq(#s.cancelCalls, 2)
     h.eq(s.printed[#s.printed], m.translate('error.unknownDialect', { valid = 'auto, czlowiek, elf, polelf, ogr, gnom, krasnolud, halfling, mutant' }, 'pl'))
 
+    local countBeforeAuto = #s.printed
     hFn('/arksylab dialekt')
     h.eq(s.autoCount(), 1)
     h.eq(s.rawState.getDialectMode(), 'auto')
     h.eq(s.rawState.getRace(), 'gnom')
-    h.eq(s.printed[#s.printed], m.translate('dialect.auto', { dialect = 'gnom' }, 'pl'))
+    h.eq(#s.printed, countBeforeAuto, 'auto branch does not print by itself')
 
     hFn('/arksylab dialect auto')
     h.eq(s.autoCount(), 2)
+    h.eq(#s.printed, countBeforeAuto)
     assertCleanOutput(s.printed)
   end },
 
@@ -226,5 +229,40 @@ return {
     end
     assert(#s.printed >= 15)
     assertCleanOutput(s.printed, { 'abc' })
+  end },
+  { name = "dialekt auto with real dialectAuto controller prints single dialect.set on known mirror and fallback after timeout", fn = function()
+    local store = h.makeMemStore()
+    local state = stMod.createCharacterState({ store = store })
+    local clock = h.makeClock()
+    local printed = {}
+    local depsCtrl = {
+      state = state, clock = clock, profile = ark,
+      getMirrorRace = function() return 'krasnolud' end,
+      requestGmcp = function() return true end,
+      outputPrint = function(line) printed[#printed + 1] = line end,
+    }
+    local ctrl = dialectAutoMod.createDialectAutoController(depsCtrl)
+    local cs = cmdA.createCommandState(state, ctrl)
+    local deps = {
+      state = cs,
+      outputPrint = function(line) printed[#printed + 1] = line end,
+      onDialectAuto = function() return ctrl.requestAuto() end,
+    }
+    cmdA.runPluginCommand('dialekt auto', deps)
+    h.deepEq(printed, { m.translate('dialect.set', { dialect = 'krasnolud' }, 'pl') })
+    ctrl.destroy()
+
+    depsCtrl.getMirrorRace = function() return nil end
+    local ctrl2 = dialectAutoMod.createDialectAutoController(depsCtrl)
+    deps.onDialectAuto = function() return ctrl2.requestAuto() end
+    printed = {}
+    deps.outputPrint = function(line) printed[#printed + 1] = line end
+    depsCtrl.outputPrint = function(line) printed[#printed + 1] = line end
+    cmdA.runPluginCommand('dialekt auto', deps)
+    h.eq(#printed, 0, 'no immediate message when mirror race unknown')
+    clock.advance(3000)
+    h.deepEq(printed, { m.translate('dialect.fallback', { dialect = 'czlowiek' }, 'pl') })
+    ctrl2.destroy()
+    state.dispose()
   end },
 }

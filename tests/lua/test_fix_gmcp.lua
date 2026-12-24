@@ -28,7 +28,7 @@ local function startApp(stub, depsOver)
   local deps = {
     native = native,
     clock = h.makeClock(),
-    version = "1.0.1",
+    version = "1.0.2",
     updaterDeps = {
       downloadFile = function() return true end,
       registerHandler = function(ev, fn) return registerAnonymousEventHandler(ev, fn) end,
@@ -165,19 +165,44 @@ return {
     cleanupHome(home)
   end },
 
-  { name = "dialect auto command with unknown mirror prints pending notice instead of premature czlowiek", fn = function(stub)
+  { name = "dialect auto command with unknown mirror prints no pending and confirms dialect.set after GMCP race reply", fn = function(stub)
     rawset(_G, "gmcp", { char = {} })
     local app, home = startApp(stub)
     app.handleCommandInput("/arksylab dialekt auto")
-    local wantPending = m.translate("dialect.autoPending", {}, "pl")
-    assert(wantPending ~= nil, "dialect.autoPending message defined")
-    local foundPending = false
+    local setElf = m.translate("dialect.set", { dialect = "elf" }, "pl")
     for _, e in ipairs(stub.state.echoes) do
       local txt = tostring(e[1]):gsub("\n$", "")
-      if txt == wantPending then foundPending = true end
-      assert(not txt:find("Dialekt z rasy postaci: czlowiek", 1, true), "no premature czlowiek message")
+      assert(not txt:find("ustalani", 1, true), "no pending resolving notice echoed")
+      assert(txt ~= setElf, "dialect.set not echoed before race is known")
     end
-    h.eq(foundPending, true, "pending auto dialect notice printed")
+    rawset(_G, "gmcp", { char = { info = { id = 9203, race = "elf", name = "Alabaster" } } })
+    stub.fireEvent("gmcp.char.info", "gmcp.char.info")
+    local setCount = 0
+    for _, e in ipairs(stub.state.echoes) do
+      local txt = tostring(e[1]):gsub("\n$", "")
+      if txt == setElf then setCount = setCount + 1 end
+    end
+    h.eq(setCount, 1, "race arrival in auto mode prints dialect.set exactly once")
+    h.eq(app.getRuntime().getState().getDialectName(), "elf")
+    app.destroy()
+    cleanupHome(home)
+    rawset(_G, "gmcp", nil)
+  end },
+
+  { name = "startup with full gmcp mirror mid-session prints dialect.set exactly once (no double session start notice)", fn = function(stub)
+    rawset(_G, "gmcp", {
+      char = { info = { id = 9202, race = "elf", name = "Alabaster" }, options = { screen_width = 100 } },
+    })
+    local app, home = startApp(stub)
+    local setElf = m.translate("dialect.set", { dialect = "elf" }, "pl")
+    local setCount = 0
+    for _, e in ipairs(stub.state.echoes) do
+      local txt = tostring(e[1]):gsub("\n$", "")
+      if txt == setElf then setCount = setCount + 1 end
+    end
+    h.eq(setCount, 1, "mid-session package load announces resolved dialect exactly once")
+    h.eq(app.getRuntime().getCharacterId(), 9202)
+    h.eq(app.getRuntime().isMemoryOnly(), false)
     app.destroy()
     cleanupHome(home)
     rawset(_G, "gmcp", nil)
