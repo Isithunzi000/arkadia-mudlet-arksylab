@@ -270,32 +270,46 @@ def main() -> int:
     tmp_dir = os.path.join(work, "tmp")
     os.makedirs(tmp_dir, exist_ok=True)
 
-    conf_dir = os.path.join(work, "conf")
-    cur = os.path.join(conf_dir, "profiles", PROFILE_NAME, "current")
-    os.makedirs(cur, exist_ok=True)
-    prof_base = os.path.join(conf_dir, "profiles", PROFILE_NAME)
-    with open(os.path.join(cur, "2026-01-01#00-00-00.xml"), "w", encoding="utf-8") as f:
-        f.write(profile_xml(build_script(work, mpackage)))
-    with open(os.path.join(prof_base, "url"), "wb") as f:
-        f.write(qstring("127.0.0.1"))
-    with open(os.path.join(prof_base, "port"), "wb") as f:
-        f.write(qstring("0"))
-    with open(os.path.join(conf_dir, "Mudlet.ini"), "w", encoding="utf-8") as f:
-        f.write("[DBLSQD]\nautoDownload=false\n")
-
-    home_marker_dirs = [os.path.join(home, ".config", "mudlet")]
-    if os.name != "nt":
+    if sys.platform == "darwin":
+        conf_dir = os.path.join(work, "conf")
+        cur = os.path.join(conf_dir, "profiles", PROFILE_NAME, "current")
+        os.makedirs(cur, exist_ok=True)
+        prof_base = os.path.join(conf_dir, "profiles", PROFILE_NAME)
+        with open(os.path.join(cur, "2026-01-01#00-00-00.xml"), "w", encoding="utf-8") as f:
+            f.write(profile_xml(build_script(work, mpackage)))
+        with open(os.path.join(prof_base, "url"), "wb") as f:
+            f.write(qstring("127.0.0.1"))
+        with open(os.path.join(prof_base, "port"), "wb") as f:
+            f.write(qstring("0"))
+        with open(os.path.join(conf_dir, "Mudlet.ini"), "w", encoding="utf-8") as f:
+            f.write("[DBLSQD]\nautoDownload=false\n")
+        home_marker_dirs = [os.path.join(home, ".config", "mudlet")]
         try:
             import pwd
             real_home = pwd.getpwuid(os.getuid()).pw_dir
             home_marker_dirs.append(os.path.join(real_home, ".config", "mudlet"))
         except Exception:
             pass
-    conf_posix = Path(conf_dir).as_posix()
-    for mdir in home_marker_dirs:
-        os.makedirs(mdir, exist_ok=True)
-        with open(os.path.join(mdir, "portable.txt"), "w", encoding="utf-8") as mf:
-            mf.write(conf_posix + "\n")
+        conf_posix = Path(conf_dir).as_posix()
+        for mdir in home_marker_dirs:
+            os.makedirs(mdir, exist_ok=True)
+            with open(os.path.join(mdir, "portable.txt"), "w", encoding="utf-8") as mf:
+                mf.write(conf_posix + "\n")
+    else:
+        for croot in (os.path.join(home, ".config", "mudlet"), os.path.join(home, ".config", "Mudlet"),
+                      os.path.join(home, "AppData", "Roaming", "mudlet"), os.path.join(home, "AppData", "Roaming", "Mudlet"),
+                      os.path.join(home, "AppData", "Roaming", "Mudlet", "mudlet"), os.path.join(home, "AppData", "Roaming", "mudlet", "Mudlet")):
+            cur = os.path.join(croot, "profiles", PROFILE_NAME, "current")
+            os.makedirs(cur, exist_ok=True)
+            base = os.path.join(croot, "profiles", PROFILE_NAME)
+            with open(os.path.join(cur, "2026-01-01#00-00-00.xml"), "w", encoding="utf-8") as f:
+                f.write(profile_xml(build_script(work, mpackage)))
+            with open(os.path.join(base, "url"), "wb") as f:
+                f.write(qstring("127.0.0.1"))
+            with open(os.path.join(base, "port"), "wb") as f:
+                f.write(qstring("0"))
+            with open(os.path.join(croot, "Mudlet.ini"), "w", encoding="utf-8") as f:
+                f.write("[DBLSQD]\nautoDownload=false\n")
 
     env = dict(os.environ)
     env.update({
@@ -374,8 +388,9 @@ def main() -> int:
         if sys.platform == "darwin":
             try:
                 script_in = (
-                    "target create " + mudlet_bin + "\n"
-                    + "settings set target.run-args --offline --profile=" + PROFILE_NAME + "\n"
+                    "settings set target.input-path /dev/null\n"
+                    + "target create " + mudlet_bin + "\n"
+                    + "settings set target.run-args -- --offline --profile=" + PROFILE_NAME + "\n"
                     + "run\n"
                     + "bt 60\n"
                     + "quit\n"
@@ -394,11 +409,11 @@ def main() -> int:
         if sys.platform == "darwin":
             try:
                 lg = subprocess.run(
-                    ["log", "show", "--last", "4m", "--style", "compact", "--predicate", 'process == "mudlet" OR process == "ReportCrash"'],
+                    ["log", "show", "--last", "4m", "--info", "--debug", "--style", "compact", "--predicate", 'process == "mudlet" OR process == "ReportCrash"'],
                     capture_output=True, text=True, timeout=45,
                 )
                 all_lg = (lg.stdout or "").splitlines()
-                cfg_lines = [x for x in all_lg if "using config dir" in x or "qFatal" in x or "WARN" in x][:20]
+                cfg_lines = [x for x in all_lg if "using config dir" in x or "Profile" in x or "profiles" in x or "loaded" in x or "qFatal" in x or "WARN" in x][-30:]
                 print("[bundle-probe] config lines:\n" + "\n".join(cfg_lines), file=sys.stderr, flush=True)
                 print("[bundle-probe] log show tail:\n" + "\n".join(all_lg[-60:]), file=sys.stderr, flush=True)
             except Exception as lex:
