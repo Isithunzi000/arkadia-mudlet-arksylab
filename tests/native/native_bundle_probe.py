@@ -283,13 +283,9 @@ def main() -> int:
             f.write(qstring("0"))
         with open(os.path.join(conf_dir, "Mudlet.ini"), "w", encoding="utf-8") as f:
             f.write("[DBLSQD]\nautoDownload=false\n")
-        home_marker_dirs = [os.path.join(home, ".config", "mudlet")]
-        try:
-            import pwd
-            real_home = pwd.getpwuid(os.getuid()).pw_dir
-            home_marker_dirs.append(os.path.join(real_home, ".config", "mudlet"))
-        except Exception:
-            pass
+        import pwd
+        real_home = pwd.getpwuid(os.getuid()).pw_dir
+        home_marker_dirs = [os.path.join(real_home, ".config", "mudlet")]
         conf_posix = Path(conf_dir).as_posix()
         for mdir in home_marker_dirs:
             os.makedirs(mdir, exist_ok=True)
@@ -312,12 +308,13 @@ def main() -> int:
                 f.write("[DBLSQD]\nautoDownload=false\n")
 
     env = dict(os.environ)
+    is_darwin = sys.platform == "darwin"
     env.update({
-        "HOME": home,
+        "HOME": (pwd.getpwuid(os.getuid()).pw_dir if (is_darwin and os.name != "nt") else home) if is_darwin else home,
         "USERPROFILE": home,
         "APPDATA": os.path.join(home, "AppData", "Roaming"),
         "LOCALAPPDATA": os.path.join(home, "AppData", "Local"),
-        "XDG_CONFIG_HOME": os.path.join(home, ".config"),
+        "XDG_CONFIG_HOME": os.path.join(home if not is_darwin else env["HOME"], ".config"),
         "XDG_DATA_HOME": os.path.join(home, ".local", "share"),
         "TMPDIR": tmp_dir,
         "TEMP": tmp_dir,
@@ -325,7 +322,7 @@ def main() -> int:
         "MUDLET_TEST_MODE": "1",
         "MUDLET_PROFILES": PROFILE_NAME,
         "LIBGL_ALWAYS_SOFTWARE": "1",
-        "QT_LOGGING_RULES": "*.debug=false",
+        "QT_LOGGING_RULES": ("qt.*.debug=false" if is_darwin else "*.debug=false"),
     })
 
     if sys.platform == "darwin":
