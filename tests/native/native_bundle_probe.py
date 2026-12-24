@@ -236,6 +236,7 @@ def prepare_apple_bundle_shim(mudlet_bin: str, shim_path: str, env_out: dict) ->
     if getattr(proc, "returncode", 0) != 0:
         raise SystemExit("codesign failed: " + (proc.stderr or proc.stdout or ""))
     env_out["DYLD_INSERT_LIBRARIES"] = shim_abs
+    env_out["DYLD_FORCE_FLAT_NAMESPACE"] = "1"
 
 
 def find_binary(mudlet_arg: str) -> str:

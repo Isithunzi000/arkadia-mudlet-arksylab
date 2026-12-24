@@ -40,14 +40,16 @@ class AppleProbeShimTests(unittest.TestCase):
             self.assertIn("--sign", sign_cmd)
             self.assertTrue(str(app) in sign_cmd)
             self.assertEqual(env_out.get("DYLD_INSERT_LIBRARIES"), str(shim))
+            self.assertEqual(env_out.get("DYLD_FORCE_FLAT_NAMESPACE"), "1")
 
     def test_shim_c_source_exists_and_is_ascii(self):
         c_file = ROOT / "tests" / "native" / "apple_cursor_colorspace_shim.c"
         self.assertTrue(c_file.is_file())
         raw = c_file.read_bytes()
         raw.decode("ascii")
-        self.assertIn(b"__interpose", raw)
-        self.assertIn(b"CGColorSpaceCreateWithICCData", raw)
+        self.assertNotIn(b"DYLD_INTERPOSE(", raw)
+        self.assertIn(b"CGColorSpaceCreateWithName", raw)
+        self.assertIn(b"CGColorSpaceCreateWithICCData(", raw)
 
 
 if __name__ == "__main__":
