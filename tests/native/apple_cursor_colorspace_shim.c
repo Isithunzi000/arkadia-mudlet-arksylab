@@ -6,12 +6,12 @@
 #include <CoreGraphics/CoreGraphics.h>
 #include <stdio.h>
 
-CGColorSpaceRef CGColorSpaceCreateWithICCData(CFDataRef data) {
+CGColorSpaceRef CGColorSpaceCreateWithICCData(CFTypeRef data) {
   static unsigned long count = 0;
   CGColorSpaceRef cs = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
   ++count;
   if ((count & 0x3fUL) == 1UL) {
-    CFIndex n = data ? CFDataGetLength(data) : -1;
+    CFIndex n = data ? CFDataGetLength((CFDataRef)data) : -1;
     fprintf(stderr, "[colorspace-shim] replaced icc call #%lu n=%ld -> srgb %p\n", count, (long)n, (void *)cs);
     fflush(stderr);
   }
