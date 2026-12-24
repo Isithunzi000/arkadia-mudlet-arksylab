@@ -75,6 +75,13 @@ local function writeResult(text)
   pcall(os.rename, tmp, resultPath)
 end
 
+local function finishProbe(text)
+  writeResult(text)
+  tempTimer(0.5, function()
+    if type(closeMudlet) == "function" then pcall(closeMudlet) end
+  end)
+end
+
 registerAnonymousEventHandler("sysLuaError", function(...)
   local parts = {}
   for _, v in ipairs({ ... }) do parts[#parts + 1] = tostring(v) end
@@ -96,7 +103,7 @@ registerAnonymousEventHandler("sysLoadEvent", function()
 
     local okPkg, errPkg = installPackage(__MPACKAGE__)
     if not okPkg then
-      writeResult("PROBE_FAIL installPackage: " .. tostring(errPkg))
+      finishProbe("PROBE_FAIL installPackage: " .. tostring(errPkg))
       return
     end
 
@@ -178,10 +185,10 @@ registerAnonymousEventHandler("sysLoadEvent", function()
           error("help missing /arksylab aktualizuj")
         end
 
-        writeResult(string.format("PROBE_OK native=1 key=1 help=1 cpuMs=%.1f", elapsedMs))
+        finishProbe(string.format("PROBE_OK native=1 key=1 help=1 cpuMs=%.1f", elapsedMs))
       end, debug.traceback)
       if not okRun then
-        writeResult("PROBE_FAIL " .. tostring(errRun))
+        finishProbe("PROBE_FAIL " .. tostring(errRun))
       end
     end)
   end)
@@ -212,6 +219,11 @@ def terminate_process(proc: subprocess.Popen) -> None:
     except Exception:
         try:
             proc.kill()
+        except Exception:
+            pass
+    if sys.platform == "darwin":
+        try:
+            subprocess.run(["pkill", "-x", "mudlet"], capture_output=True, timeout=10)
         except Exception:
             pass
     try:
@@ -300,10 +312,20 @@ def main() -> int:
                 kwargs["start_new_session"] = True
             else:
                 kwargs["creationflags"] = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
-            proc = subprocess.Popen(
-                [mudlet_bin, "--mirror", "--offline", "--profile", PROFILE_NAME],
-                **kwargs,
-            )
+            if sys.platform == "darwin":
+                env["QT_QPA_PLATFORM"] = os.environ.get("ARKSYLAB_QT_PLATFORM", "offscreen")
+                app_bundle = None
+                for parent in Path(mudlet_bin).parents:
+                    if parent.suffix == ".app":
+                        app_bundle = str(parent)
+                        break
+                if app_bundle is None:
+                    raise RuntimeError("cannot locate .app bundle for " + mudlet_bin)
+                open_bin = "/usr/bin/open" if os.path.isfile("/usr/bin/open") else "open"
+                launch_cmd = [open_bin, "-W", "-n", app_bundle, "--args", "--offline", "--profile=" + PROFILE_NAME, "-platform", "offscreen"]
+            else:
+                launch_cmd = [mudlet_bin, "--offline", "--profile=" + PROFILE_NAME]
+            proc = subprocess.Popen(launch_cmd, **kwargs)
         deadline = time.monotonic() + 150
         text = ""
         while time.monotonic() < deadline:
@@ -340,7 +362,7 @@ def main() -> int:
         if sys.platform == "darwin":
             try:
                 lg = subprocess.run(
-                    ["log", "show", "--last", "4m", "--style", "compact", "--predicate", 'process == "mudlet"'],
+                    ["log", "show", "--last", "4m", "--style", "compact", "--predicate", 'process == "mudlet" OR process == "ReportCrash"'],
                     capture_output=True, text=True, timeout=45,
                 )
                 print("[bundle-probe] log show tail:\n" + "\n".join((lg.stdout or "").splitlines()[-80:]), file=sys.stderr, flush=True)
@@ -349,6 +371,7 @@ def main() -> int:
             for rep_root in (
                 os.path.join(home, "Library", "Logs", "DiagnosticReports"),
                 "/Users/runner/Library/Logs/DiagnosticReports",
+                "/Library/Logs/DiagnosticReports",
             ):
                 if os.path.isdir(rep_root):
                     ips = sorted(
