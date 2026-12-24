@@ -387,17 +387,18 @@ def main() -> int:
             print("[bundle-probe] progress:\n" + Path(prog_file).read_text("utf-8", errors="replace"), file=sys.stderr, flush=True)
         if sys.platform == "darwin":
             try:
-                script_in = (
-                    "settings set target.input-path /dev/null\n"
-                    + "target create " + mudlet_bin + "\n"
-                    + "settings set target.run-args -- --offline --profile=" + PROFILE_NAME + "\n"
-                    + "run\n"
-                    + "bt 60\n"
-                    + "quit\n"
-                )
+                lenv = dict(env)
+                lenv["QT_LOGGING_RULES"] = "*.debug=true"
                 ldbg = subprocess.run(
-                    ["lldb"], input=script_in,
-                    cwd=work, env=env, capture_output=True, text=True, timeout=60,
+                    [
+                        "lldb", "-b",
+                        "-o", "settings set target.input-path /dev/null",
+                        "-o", "run",
+                        "-k", "bt 60",
+                        "-k", "quit",
+                        "--", mudlet_bin, "--offline", "--profile=" + PROFILE_NAME,
+                    ],
+                    cwd=work, env=lenv, capture_output=True, text=True, timeout=60,
                 )
                 ltxt = (ldbg.stdout or "") + "\n" + (ldbg.stderr or "")
                 print("[bundle-probe] lldb diagnostic tail:\n" + "\n".join(ltxt.splitlines()[-140:]), file=sys.stderr, flush=True)
