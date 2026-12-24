@@ -5,8 +5,8 @@ end
 return {
   { name = "pin metadata, version, commit and padding value", fn = function()
     local g = require("arksylab.gen_data")
-    eq(g.libraryVersion, "1.2.0", "libraryVersion")
-    eq(g.pinCommit, "6b4116b8b8728d6f5c7ddc34948844f6403f209f", "pinCommit")
+    eq(g.libraryVersion, "1.3.0", "libraryVersion")
+    eq(g.pinCommit, "43d8e1ca8f8389f79d0568fc621c944ba6946368", "pinCommit")
     eq(g.paddingValue, 63, "paddingValue")
   end },
 
@@ -100,6 +100,9 @@ return {
     eq(#p.adverbCarriers, 3)
     eq(p.adverbCarriers[1], "ppowiedz")
     eq(p.adverbCarriers[2], "pkrzyknij")
+    eq(#p.adverbs, 1274)
+    eq(p.adverbMinAbbrLength, 3)
+    eq(p.adverbNoneToken, ".")
 
     eq(g.kdf.salt, "arksylab-js:v1-scrypt-salt")
     eq(g.kdf.N, 32768)

@@ -55,7 +55,7 @@ return {
     package.loaded["arksylab.build"] = nil
     local v = require("arksylab.version")
     local b = require("arksylab.build")
-    h.eq(v, "1.0.5")
+    h.eq(v, "1.0.6")
     assert(type(b) == "string" and #b == 10, "build stamp DD-MM-YYYY")
   end },
 
@@ -531,8 +531,19 @@ return {
       getDialectId = function() return 0 end,
     }
     sendMod.buildPhrasePool(baseDeps, "Mianownik") -- line 84
-    sendMod.matchTargetByStem("cos tu pisze dlugo zdanie", { getObjects = function() return { { desc = "" }, { desc = 5 }, { desc = "Ala" } } end }) -- line 153
+    require("arksylab.targetparse").pickTarget("Ala tekst", "Dopelniacz", true, { getObjects = function() return { { desc = "" }, { desc = 5 }, { desc = "Ala" } } end })
     sendMod.pickTarget("inneslowo zupelnie", "Dopelniacz", true, baseDeps) -- line 190 pool loop
+    sendMod.wordsMatch("ala", "alabaster")
+    local sepProfile = {
+      carrierCommands = { "ppowiedz", "powiedz", "szepnij", "krzyknij", "pkrzyknij", "'", '"' },
+      sendPrefixes = { open = "as", keyed = "ash" },
+      adverbs = { "wes;olo" }, adverbMinAbbrLength = 3, adverbNoneToken = nil,
+      adverbCarriers = { "ppowiedz" }, adverbOptionalCarriers = { "ppowiedz" },
+      locale = "pl",
+    }
+    local sepDec = sendMod.decideSend("ppowiedz wes;olo czesc", "open", { profile = sepProfile })
+    h.eq(sepDec.kind, "refuse")
+    h.eq(sepDec.message, sendMod.NO_CONTENT_MSG)
     local decPowiedz = sendMod.decideSend("powiedz po prostu tekst", "open", baseDeps)
     h.eq(decPowiedz.kind, "game") -- line 263
     local decPpowiedz = sendMod.decideSend("ppowiedz glosno tekst", "open", baseDeps)

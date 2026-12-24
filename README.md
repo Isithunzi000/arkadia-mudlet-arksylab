@@ -39,7 +39,7 @@ Przykłady:
 - `as szepnij karczmarzowi Jestem w tawernie` — szept do wybranego odbiorcy.
 - `as powiedz do karczmarza Psst` — wypowiedź do wybranej osoby.
 
-- **Nośniki i odbiorca:** `powiedz`, `szepnij`, `ppowiedz`, `krzyknij`, `pkrzyknij`, `'` i `"`. Jawny odbiorca obiektu tylko jako `ob_<numer>` (np. `ob_123`) — skróty `@` nie są rozwijane. Przy `szepnij` podaj celownik, przy `powiedz do` dopełniacz; wielowyrazowy opis odmieniony z pokoju wtyczka rozpoznaje po początkach wyrazów i oddziela od treści. W `pkrzyknij` pierwsze słowo to przysłówek (wymagane po nim słowa).
+- **Nośniki i odbiorca:** `powiedz`, `szepnij`, `ppowiedz`, `krzyknij`, `pkrzyknij`, `'` i `"`. Jawny odbiorca obiektu tylko jako `ob_<numer>` (np. `ob_123`) — skróty `@` nie są rozwijane. Przy `szepnij` podaj celownik, przy `powiedz do` dopełniacz; wielowyrazowy opis odmieniony z pokoju wtyczka rozpoznaje także bez wcześniejszego `odmien` i oddziela od treści. Przysłówek (także skrót lub fraza złożona) wpisz na początku w `ppowiedz`, `"` albo `pkrzyknij`; kropka `.` wyłącza domyślny przysłówek. Po samym przysłówku w `pkrzyknij` wymagana jest treść.
 - **Limity:** jedna linia, do 1241 bajtów treści przy `as` i 1214 bajtów przy `ash`. Dłuższa treść jest odrzucana przed wysłaniem.
 - **Odmowy lokalne** (nic nie idzie do gry; komunikaty dokładnie tak jak w grze):
   - brak treści lub samo `as`/`ash`, brak przysłówka w `pkrzyknij`, `;` lub `#` w przysłówku: `Brak tresci wiadomosci - nic nie wyslano.`;

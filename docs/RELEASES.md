@@ -2,6 +2,14 @@
 
 Notatki poniżej są pobierane automatycznie przez workflow wydania do opisu GitHub Release.
 
+## v1.0.6
+
+Przebudowa parsera mowy na wspólny rdzeń `arksylab-js` **1.3.0** (bez zmian szyfrowania i komunikacji `GMCP` oraz bez aktywnego odpytywania komendą `odmien`):
+- parser przysłówków i adresatów korzysta z tej samej logiki co wtyczki pozostałych klientów, opartej na zweryfikowanym w grze modelu i słowniku 1274 przysłówków: rozpoznaje skróty (minimum 3 litery dla pierwszego słowa, także skrót drugiego słowa frazy), frazy wielowyrazowe (np. `przez lzy`), kropkę wyłączającą domyślny przysłówek oraz przysłówek przed `do` (`ppowiedz skr do ...`);
+- `ppowiedz` i `"` traktują `do` jako adresata tylko na pierwszej pozycji albo bezpośrednio po rozpoznanym przysłówku; sam przysłówek bez treści w `ppowiedz` i `"` trafia do zwykłej treści zgodnie z grą, a w `pkrzyknij` bez treści jest lokalnie odmawiany — wtyczka koduje wyłącznie niepustą treść;
+- wielosłowowe adresaty są rozpoznawane także przy pustym cache odmiany na podstawie pasywnych opisów `GMCP` (`desc`): uporządkowany podciąg przymiotników zakończony rzeczownikiem, z poluzowanym tematem dla krótkich przymiotników (`duzy` -> `duzego`), przy zachowanej odmowie gdy po adresacie nie ma treści i zachowanym fallbackiem pierwszego słowa dla nazw z `Rozpoznawane nazwy`;
+- pasywne nasłuchiwanie ręcznego `odmien` pozostaje bez zmian: cache wyłącznie w pamięci RAM (LRU 100 wpisów na sesję postaci), linie `odmien` nigdy nie są ukrywane, a wtyczka sama nie wysyła komend `odmien`.
+
 ## v1.0.5
 
 Naprawa obsługi błędu pobierania w aktualizatorze wykrytego w przeglądzie kodu przed publikacją w katalogu paczek (bez zmian szyfrowania i komunikacji `GMCP`):

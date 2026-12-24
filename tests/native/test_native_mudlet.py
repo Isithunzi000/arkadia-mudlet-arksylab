@@ -349,7 +349,7 @@ class NativeMudletTest(unittest.TestCase):
     def test_01_boot_package_identity_and_gmcp_char_info(self) -> None:
         for role, spec in PROFILES.items():
             self.assertEqual(self.query(role, "tostring(getMudletVersion(\"string\"))"), "5.1.2")
-            self.assertEqual(self.query(role, "tostring(require('arksylab.version'))"), "1.0.5")
+            self.assertEqual(self.query(role, "tostring(require('arksylab.version'))"), "1.0.6")
             self.assertEqual(self.query(role, "tostring(arksylab.app.isStarted())"), "true")
             self.assertEqual(self.query(role, "require('arksylab.transport').activeCounts().aliases"), "3")
             self.assertEqual(self.query(role, "require('arksylab.transport').activeCounts().triggers"), "1")
@@ -913,7 +913,7 @@ local metaPath = testHome .. '/arkadia_mudlet_arksylab_update_meta.json'
 local msgs = {}
 local localUrl = 'http://127.0.0.1:__PORT__/latest.json'
 local u = updaterMod.new({
-  currentVersion = '1.0.5',
+  currentVersion = '1.0.6',
   metaUrl = localUrl,
   downloadFile = function(path, url)
     return downloadFile(path, localUrl)

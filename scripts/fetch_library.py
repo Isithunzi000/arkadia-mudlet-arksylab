@@ -1,6 +1,6 @@
 """Fetch and verify the pinned arksylab-js source tarball into vendor_cache.
 
-- Pin comes from LIBRARY-PIN.json (tag v1.2.0, commit SHA and tarball SHA-256).
+- Pin comes from LIBRARY-PIN.json (tag v1.3.0, commit SHA and tarball SHA-256).
 - Network download never sends credentials (public codeload URL only).
 - Cache hit with valid marker is idempotent and performs zero network calls.
 - Tarball SHA-256 and package version are verified before atomic directory swap.

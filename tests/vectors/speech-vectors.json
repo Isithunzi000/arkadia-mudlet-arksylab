@@ -1,0 +1,1442 @@
+{
+  "frames": [
+    {
+      "argsText": "ppowiedz czesc",
+      "expected": {
+        "adverb": "",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "czesc",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz wesolo witaj",
+      "expected": {
+        "adverb": "wesolo",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "witaj",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz wesolo wesolo",
+      "expected": {
+        "adverb": "wesolo",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "wesolo",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz wesolo wesolo czesc",
+      "expected": {
+        "adverb": "wesolo",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "wesolo czesc",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz wesolo",
+      "expected": {
+        "adverb": "",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "wesolo",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz cieplo w pokoju",
+      "expected": {
+        "adverb": "cieplo",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "w pokoju",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz wolno reagujesz",
+      "expected": {
+        "adverb": "wolno",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "reagujesz",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz cieplo",
+      "expected": {
+        "adverb": "",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "cieplo",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz krowa mruczy",
+      "expected": {
+        "adverb": "",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "krowa mruczy",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz glosno",
+      "expected": {
+        "adverb": "",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "glosno",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz skr witaj",
+      "expected": {
+        "adverb": "skr",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "witaj",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz skry witaj",
+      "expected": {
+        "adverb": "skry",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "witaj",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz sk witaj",
+      "expected": {
+        "adverb": "",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "sk witaj",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz prz witaj",
+      "expected": {
+        "adverb": "prz",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "witaj",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz wes witaj",
+      "expected": {
+        "adverb": "wes",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "witaj",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz przez lzy witaj",
+      "expected": {
+        "adverb": "przez lzy",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "witaj",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz z podziwem witaj",
+      "expected": {
+        "adverb": "z podziwem",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "witaj",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz bez zajakniecia witaj",
+      "expected": {
+        "adverb": "bez zajakniecia",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "witaj",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz przez witaj",
+      "expected": {
+        "adverb": "przez",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "witaj",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz w skupieniu witaj",
+      "expected": {
+        "adverb": "w skupieniu",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "witaj",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz bez witaj",
+      "expected": {
+        "adverb": "bez",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "witaj",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz z podz witaj",
+      "expected": {
+        "adverb": "z podz",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "witaj",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz przez ra witaj",
+      "expected": {
+        "adverb": "przez ra",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "witaj",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz przez r witaj",
+      "expected": {
+        "adverb": "przez r",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "witaj",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz . czesc",
+      "expected": {
+        "adverb": ".",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "czesc",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz .",
+      "expected": {
+        "adverb": "",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": ".",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz wesolo .",
+      "expected": {
+        "adverb": "wesolo",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": ".",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz do siebie czesc",
+      "expected": {
+        "adverb": "",
+        "carrier": "ppowiedz",
+        "mode": "target",
+        "preferCase": "Dopelniacz",
+        "reason": "",
+        "recipientPrefix": "do ",
+        "text": "siebie czesc",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz DO siebie czesc",
+      "expected": {
+        "adverb": "",
+        "carrier": "ppowiedz",
+        "mode": "target",
+        "preferCase": "Dopelniacz",
+        "reason": "",
+        "recipientPrefix": "do ",
+        "text": "siebie czesc",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz skr do siebie witaj",
+      "expected": {
+        "adverb": "skr",
+        "carrier": "ppowiedz",
+        "mode": "target",
+        "preferCase": "Dopelniacz",
+        "reason": "",
+        "recipientPrefix": "do ",
+        "text": "siebie witaj",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz . do siebie czesc",
+      "expected": {
+        "adverb": ".",
+        "carrier": "ppowiedz",
+        "mode": "target",
+        "preferCase": "Dopelniacz",
+        "reason": "",
+        "recipientPrefix": "do ",
+        "text": "siebie czesc",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz przez do siebie witaj",
+      "expected": {
+        "adverb": "przez",
+        "carrier": "ppowiedz",
+        "mode": "target",
+        "preferCase": "Dopelniacz",
+        "reason": "",
+        "recipientPrefix": "do ",
+        "text": "siebie witaj",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz wesolo do karczmarza czesc",
+      "expected": {
+        "adverb": "wesolo",
+        "carrier": "ppowiedz",
+        "mode": "target",
+        "preferCase": "Dopelniacz",
+        "reason": "",
+        "recipientPrefix": "do ",
+        "text": "karczmarza czesc",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz czesc do siebie witaj",
+      "expected": {
+        "adverb": "",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "czesc do siebie witaj",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz krowa do siebie witaj",
+      "expected": {
+        "adverb": "",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "krowa do siebie witaj",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz czesc do karczmarza witaj",
+      "expected": {
+        "adverb": "",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "czesc do karczmarza witaj",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "powiedz wesolo czesc",
+      "expected": {
+        "adverb": "",
+        "carrier": "powiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "wesolo czesc",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "'wesolo czesc",
+      "expected": {
+        "adverb": "",
+        "carrier": "'",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "wesolo czesc",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "' czesc",
+      "expected": {
+        "adverb": "",
+        "carrier": "'",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "czesc",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "powiedz do karczmarza czesc",
+      "expected": {
+        "adverb": "",
+        "carrier": "powiedz",
+        "mode": "target",
+        "preferCase": "Dopelniacz",
+        "reason": "",
+        "recipientPrefix": "do ",
+        "text": "karczmarza czesc",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "krzyknij wesolo czesc",
+      "expected": {
+        "adverb": "",
+        "carrier": "krzyknij",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "wesolo czesc",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "krzyknij czesc",
+      "expected": {
+        "adverb": "",
+        "carrier": "krzyknij",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "czesc",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "\"wesolo do siebie czesc",
+      "expected": {
+        "adverb": "wesolo",
+        "carrier": "\"",
+        "mode": "target",
+        "preferCase": "Dopelniacz",
+        "reason": "",
+        "recipientPrefix": "do ",
+        "text": "siebie czesc",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "\"czesc",
+      "expected": {
+        "adverb": "",
+        "carrier": "\"",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "czesc",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "\" wesolo witaj",
+      "expected": {
+        "adverb": "wesolo",
+        "carrier": "\"",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "witaj",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "\"wesolo",
+      "expected": {
+        "adverb": "",
+        "carrier": "\"",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "wesolo",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "szepnij karczmarzowi czesc",
+      "expected": {
+        "adverb": "",
+        "carrier": "szepnij",
+        "mode": "target",
+        "preferCase": "Celownik",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "karczmarzowi czesc",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "szepnij karczmarzowi",
+      "expected": {
+        "adverb": "",
+        "carrier": "szepnij",
+        "mode": "target",
+        "preferCase": "Celownik",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "karczmarzowi",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "pkrzyknij wesolo witaj",
+      "expected": {
+        "adverb": "wesolo",
+        "carrier": "pkrzyknij",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "witaj",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "pkrzyknij wesolo wesolo",
+      "expected": {
+        "adverb": "wesolo",
+        "carrier": "pkrzyknij",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "wesolo",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "pkrzyknij skr witaj",
+      "expected": {
+        "adverb": "skr",
+        "carrier": "pkrzyknij",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "witaj",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "pkrzyknij przez lzy witaj",
+      "expected": {
+        "adverb": "przez lzy",
+        "carrier": "pkrzyknij",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "witaj",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "pkrzyknij z podziwem witaj",
+      "expected": {
+        "adverb": "z podziwem",
+        "carrier": "pkrzyknij",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "witaj",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "pkrzyknij . witaj",
+      "expected": {
+        "adverb": ".",
+        "carrier": "pkrzyknij",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "witaj",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "pkrzyknij czesc witaj",
+      "expected": {
+        "adverb": "",
+        "carrier": "pkrzyknij",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "czesc witaj",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "pkrzyknij czesc",
+      "expected": {
+        "adverb": "",
+        "carrier": "pkrzyknij",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "czesc",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "pkrzyknij wesolo do siebie czesc",
+      "expected": {
+        "adverb": "wesolo",
+        "carrier": "pkrzyknij",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "do siebie czesc",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "pkrzyknij wesolo",
+      "expected": {
+        "adverb": "",
+        "carrier": "pkrzyknij",
+        "mode": "refuse",
+        "preferCase": "",
+        "reason": "no_content",
+        "recipientPrefix": "",
+        "text": "",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "pkrzyknij .",
+      "expected": {
+        "adverb": "",
+        "carrier": "pkrzyknij",
+        "mode": "refuse",
+        "preferCase": "",
+        "reason": "no_content",
+        "recipientPrefix": "",
+        "text": "",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "pkrzyknij",
+      "expected": {
+        "adverb": "",
+        "carrier": "pkrzyknij",
+        "mode": "refuse",
+        "preferCase": "",
+        "reason": "no_content",
+        "recipientPrefix": "",
+        "text": "",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "  ppowiedz   wesolo   witaj  ",
+      "expected": {
+        "adverb": "wesolo",
+        "carrier": "ppowiedz",
+        "mode": "plain",
+        "preferCase": "",
+        "reason": "",
+        "recipientPrefix": "",
+        "text": "witaj",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "powiedz",
+      "expected": {
+        "adverb": "",
+        "carrier": "powiedz",
+        "mode": "refuse",
+        "preferCase": "",
+        "reason": "no_content",
+        "recipientPrefix": "",
+        "text": "",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "ppowiedz",
+      "expected": {
+        "adverb": "",
+        "carrier": "ppowiedz",
+        "mode": "refuse",
+        "preferCase": "",
+        "reason": "no_content",
+        "recipientPrefix": "",
+        "text": "",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "",
+      "expected": {
+        "adverb": "",
+        "carrier": "",
+        "mode": "refuse",
+        "preferCase": "",
+        "reason": "no_content",
+        "recipientPrefix": "",
+        "text": "",
+        "token": ""
+      }
+    },
+    {
+      "argsText": "niewiadoma czesc",
+      "expected": {
+        "adverb": "",
+        "carrier": "",
+        "mode": "unknown_carrier",
+        "preferCase": "",
+        "reason": "unknown_carrier",
+        "recipientPrefix": "",
+        "text": "",
+        "token": "niewiadoma"
+      }
+    }
+  ],
+  "targets": [
+    {
+      "allowShortcuts": false,
+      "allowSingleWordFallback": true,
+      "expected": {
+        "content": "czesc",
+        "target": "brodatego bystrookiego mezczyzny"
+      },
+      "name": "full gen without cache",
+      "objects": [
+        {
+          "desc": "brodaty bystrooki mezczyzna",
+          "num": 42
+        }
+      ],
+      "odmiana": {},
+      "preferCase": "Dopelniacz",
+      "text": "brodatego bystrookiego mezczyzny czesc"
+    },
+    {
+      "allowShortcuts": false,
+      "allowSingleWordFallback": true,
+      "expected": {
+        "content": "czesc",
+        "target": "brodatego bystrookiego mezczyzny"
+      },
+      "name": "full gen with cache",
+      "objects": [
+        {
+          "desc": "brodaty bystrooki mezczyzna",
+          "num": 42
+        }
+      ],
+      "odmiana": {
+        "brodaty bystrooki mezczyzna": {
+          "cases": {
+            "Biernik": "brodatego bystrookiego mezczyzne",
+            "Celownik": "brodatemu bystrookiemu mezczyznie",
+            "Dopelniacz": "brodatego bystrookiego mezczyzny",
+            "Mianownik": "brodaty bystrooki mezczyzna",
+            "Miejscownik": "brodatym bystrookim mezczyznie",
+            "Narzednik": "brodatym bystrookim mezczyzna"
+          },
+          "keywords": [
+            "wlasciciel",
+            "czlowiek",
+            "karczmarz",
+            "mezczyzna"
+          ]
+        }
+      },
+      "preferCase": "Dopelniacz",
+      "text": "brodatego bystrookiego mezczyzny czesc"
+    },
+    {
+      "allowShortcuts": false,
+      "allowSingleWordFallback": true,
+      "expected": {
+        "content": "bystrookiego czesc",
+        "target": "brodatego"
+      },
+      "name": "adjectives only falls back to first word",
+      "objects": [
+        {
+          "desc": "brodaty bystrooki mezczyzna",
+          "num": 42
+        }
+      ],
+      "odmiana": {},
+      "preferCase": "Dopelniacz",
+      "text": "brodatego bystrookiego czesc"
+    },
+    {
+      "allowShortcuts": false,
+      "allowSingleWordFallback": true,
+      "expected": {
+        "content": "czesc",
+        "target": "mezczyzny"
+      },
+      "name": "bare noun works",
+      "objects": [
+        {
+          "desc": "brodaty bystrooki mezczyzna",
+          "num": 42
+        }
+      ],
+      "odmiana": {},
+      "preferCase": "Dopelniacz",
+      "text": "mezczyzny czesc"
+    },
+    {
+      "allowShortcuts": false,
+      "allowSingleWordFallback": true,
+      "expected": {
+        "content": "czesc",
+        "target": "bystrookiego mezczyzny"
+      },
+      "name": "suffix C3 works",
+      "objects": [
+        {
+          "desc": "brodaty bystrooki mezczyzna",
+          "num": 42
+        }
+      ],
+      "odmiana": {},
+      "preferCase": "Dopelniacz",
+      "text": "bystrookiego mezczyzny czesc"
+    },
+    {
+      "allowShortcuts": false,
+      "allowSingleWordFallback": true,
+      "expected": {
+        "content": "czesc",
+        "target": "brodatego mezczyzny"
+      },
+      "name": "noncontiguous C3 works",
+      "objects": [
+        {
+          "desc": "brodaty bystrooki mezczyzna",
+          "num": 42
+        }
+      ],
+      "odmiana": {},
+      "preferCase": "Dopelniacz",
+      "text": "brodatego mezczyzny czesc"
+    },
+    {
+      "allowShortcuts": false,
+      "allowSingleWordFallback": true,
+      "expected": {
+        "content": "czesc",
+        "target": "bystrookiemu mezczyznie"
+      },
+      "name": "whisper suffix C3 works",
+      "objects": [
+        {
+          "desc": "brodaty bystrooki mezczyzna",
+          "num": 42
+        }
+      ],
+      "odmiana": {},
+      "preferCase": "Celownik",
+      "text": "bystrookiemu mezczyznie czesc"
+    },
+    {
+      "allowShortcuts": false,
+      "allowSingleWordFallback": true,
+      "expected": {
+        "content": "czesc",
+        "target": "brodatemu bystrookiemu mezczyznie"
+      },
+      "name": "whisper full dative with cache",
+      "objects": [
+        {
+          "desc": "brodaty bystrooki mezczyzna",
+          "num": 42
+        }
+      ],
+      "odmiana": {
+        "brodaty bystrooki mezczyzna": {
+          "cases": {
+            "Biernik": "brodatego bystrookiego mezczyzne",
+            "Celownik": "brodatemu bystrookiemu mezczyznie",
+            "Dopelniacz": "brodatego bystrookiego mezczyzny",
+            "Mianownik": "brodaty bystrooki mezczyzna",
+            "Miejscownik": "brodatym bystrookim mezczyznie",
+            "Narzednik": "brodatym bystrookim mezczyzna"
+          },
+          "keywords": [
+            "wlasciciel",
+            "czlowiek",
+            "karczmarz",
+            "mezczyzna"
+          ]
+        }
+      },
+      "preferCase": "Celownik",
+      "text": "brodatemu bystrookiemu mezczyznie czesc"
+    },
+    {
+      "allowShortcuts": false,
+      "allowSingleWordFallback": true,
+      "expected": {
+        "content": "mezczyzny czesc",
+        "target": "brodatego bystrookiego mezczyzny"
+      },
+      "name": "repeat noun stays in content",
+      "objects": [
+        {
+          "desc": "brodaty bystrooki mezczyzna",
+          "num": 42
+        }
+      ],
+      "odmiana": {},
+      "preferCase": "Dopelniacz",
+      "text": "brodatego bystrookiego mezczyzny mezczyzny czesc"
+    },
+    {
+      "allowShortcuts": false,
+      "allowSingleWordFallback": true,
+      "expected": {
+        "content": "bystrookiego czesc",
+        "target": "brodatego bystrookiego mezczyzny"
+      },
+      "name": "repeat adjective stays in content",
+      "objects": [
+        {
+          "desc": "brodaty bystrooki mezczyzna",
+          "num": 42
+        }
+      ],
+      "odmiana": {},
+      "preferCase": "Dopelniacz",
+      "text": "brodatego bystrookiego mezczyzny bystrookiego czesc"
+    },
+    {
+      "allowShortcuts": false,
+      "allowSingleWordFallback": true,
+      "expected": {
+        "content": "wesolo czesc",
+        "target": "brodatego bystrookiego mezczyzny"
+      },
+      "name": "repeated adverb in content after do target",
+      "objects": [
+        {
+          "desc": "brodaty bystrooki mezczyzna",
+          "num": 42
+        }
+      ],
+      "odmiana": {},
+      "preferCase": "Dopelniacz",
+      "text": "brodatego bystrookiego mezczyzny wesolo czesc"
+    },
+    {
+      "allowShortcuts": false,
+      "allowSingleWordFallback": true,
+      "expected": {
+        "content": "do czesc",
+        "target": "brodatemu bystrookiemu mezczyznie"
+      },
+      "name": "do at start of content preserved",
+      "objects": [
+        {
+          "desc": "brodaty bystrooki mezczyzna",
+          "num": 42
+        }
+      ],
+      "odmiana": {},
+      "preferCase": "Celownik",
+      "text": "brodatemu bystrookiemu mezczyznie do czesc"
+    },
+    {
+      "allowShortcuts": false,
+      "allowSingleWordFallback": true,
+      "expected": {
+        "error": "missing"
+      },
+      "name": "bare desc genitive refuses without stealing",
+      "objects": [
+        {
+          "desc": "brodaty bystrooki mezczyzna",
+          "num": 42
+        }
+      ],
+      "odmiana": {},
+      "preferCase": "Dopelniacz",
+      "text": "brodatego bystrookiego mezczyzny"
+    },
+    {
+      "allowShortcuts": false,
+      "allowSingleWordFallback": true,
+      "expected": {
+        "error": "missing"
+      },
+      "name": "bare desc genitive refuses with cache",
+      "objects": [
+        {
+          "desc": "brodaty bystrooki mezczyzna",
+          "num": 42
+        }
+      ],
+      "odmiana": {
+        "brodaty bystrooki mezczyzna": {
+          "cases": {
+            "Biernik": "brodatego bystrookiego mezczyzne",
+            "Celownik": "brodatemu bystrookiemu mezczyznie",
+            "Dopelniacz": "brodatego bystrookiego mezczyzny",
+            "Mianownik": "brodaty bystrooki mezczyzna",
+            "Miejscownik": "brodatym bystrookim mezczyznie",
+            "Narzednik": "brodatym bystrookim mezczyzna"
+          },
+          "keywords": [
+            "wlasciciel",
+            "czlowiek",
+            "karczmarz",
+            "mezczyzna"
+          ]
+        }
+      },
+      "preferCase": "Dopelniacz",
+      "text": "brodatego bystrookiego mezczyzny"
+    },
+    {
+      "allowShortcuts": false,
+      "allowSingleWordFallback": true,
+      "expected": {
+        "error": "missing"
+      },
+      "name": "bare full desc nominative refuses via pool",
+      "objects": [
+        {
+          "desc": "brodaty bystrooki mezczyzna",
+          "num": 42
+        }
+      ],
+      "odmiana": {},
+      "preferCase": "Dopelniacz",
+      "text": "brodaty bystrooki mezczyzna"
+    },
+    {
+      "allowShortcuts": false,
+      "allowSingleWordFallback": true,
+      "expected": {
+        "content": "czesc",
+        "target": "barczystego duzego karczmarza"
+      },
+      "name": "duzy short stem genitive without cache",
+      "objects": [
+        {
+          "desc": "barczysty duzy karczmarz",
+          "num": 43
+        }
+      ],
+      "odmiana": {},
+      "preferCase": "Dopelniacz",
+      "text": "barczystego duzego karczmarza czesc"
+    },
+    {
+      "allowShortcuts": false,
+      "allowSingleWordFallback": true,
+      "expected": {
+        "content": "czesc",
+        "target": "barczystemu duzemu karczmarzowi"
+      },
+      "name": "duzy short stem dative whisper without cache",
+      "objects": [
+        {
+          "desc": "barczysty duzy karczmarz",
+          "num": 43
+        }
+      ],
+      "odmiana": {},
+      "preferCase": "Celownik",
+      "text": "barczystemu duzemu karczmarzowi czesc"
+    },
+    {
+      "allowShortcuts": false,
+      "allowSingleWordFallback": true,
+      "expected": {
+        "content": "brodatego mezczyzny czesc",
+        "target": "mezczyzny"
+      },
+      "name": "noun in first position not swallowed as adjective",
+      "objects": [
+        {
+          "desc": "brodaty bystrooki mezczyzna",
+          "num": 42
+        }
+      ],
+      "odmiana": {},
+      "preferCase": "Dopelniacz",
+      "text": "mezczyzny brodatego mezczyzny czesc"
+    },
+    {
+      "allowShortcuts": false,
+      "allowSingleWordFallback": true,
+      "expected": {
+        "content": "czesc",
+        "target": "karczmarza"
+      },
+      "name": "keyword not in desc via Layer C",
+      "objects": [
+        {
+          "desc": "brodaty bystrooki mezczyzna",
+          "num": 42
+        }
+      ],
+      "odmiana": {},
+      "preferCase": "Dopelniacz",
+      "text": "karczmarza czesc"
+    },
+    {
+      "allowShortcuts": false,
+      "allowSingleWordFallback": true,
+      "expected": {
+        "content": "czesc",
+        "target": "karczmarzowi"
+      },
+      "name": "keyword dative whisper via Layer C",
+      "objects": [
+        {
+          "desc": "brodaty bystrooki mezczyzna",
+          "num": 42
+        }
+      ],
+      "odmiana": {},
+      "preferCase": "Celownik",
+      "text": "karczmarzowi czesc"
+    },
+    {
+      "allowShortcuts": false,
+      "allowSingleWordFallback": true,
+      "expected": {
+        "content": "czesc",
+        "target": "ob_123"
+      },
+      "name": "explicit ob_ token works",
+      "objects": [
+        {
+          "desc": "brodaty bystrooki mezczyzna",
+          "num": 42
+        }
+      ],
+      "odmiana": {},
+      "preferCase": "Dopelniacz",
+      "text": "ob_123 czesc"
+    },
+    {
+      "allowShortcuts": false,
+      "allowSingleWordFallback": true,
+      "expected": {
+        "error": "missing"
+      },
+      "name": "explicit ob_ without content refuses",
+      "objects": [
+        {
+          "desc": "brodaty bystrooki mezczyzna",
+          "num": 42
+        }
+      ],
+      "odmiana": {},
+      "preferCase": "Dopelniacz",
+      "text": "ob_123"
+    },
+    {
+      "allowShortcuts": false,
+      "allowSingleWordFallback": true,
+      "expected": {
+        "error": "missing"
+      },
+      "name": "empty input refuses",
+      "objects": [
+        {
+          "desc": "brodaty bystrooki mezczyzna",
+          "num": 42
+        }
+      ],
+      "odmiana": {},
+      "preferCase": "Dopelniacz",
+      "text": "   "
+    },
+    {
+      "allowShortcuts": false,
+      "allowSingleWordFallback": true,
+      "expected": {
+        "error": "missing"
+      },
+      "name": "single token without content refuses",
+      "objects": [
+        {
+          "desc": "brodaty bystrooki mezczyzna",
+          "num": 42
+        }
+      ],
+      "odmiana": {},
+      "preferCase": "Dopelniacz",
+      "text": "czesc"
+    },
+    {
+      "allowShortcuts": false,
+      "allowSingleWordFallback": true,
+      "expected": {
+        "content": "czesc",
+        "target": "mezczyzny"
+      },
+      "name": "avatar object ignored in pool and span",
+      "objects": [
+        {
+          "avatar": true,
+          "desc": "mezczyzna",
+          "num": 1
+        }
+      ],
+      "odmiana": {},
+      "preferCase": "Dopelniacz",
+      "text": "mezczyzny czesc"
+    },
+    {
+      "allowShortcuts": true,
+      "allowSingleWordFallback": true,
+      "expected": {
+        "content": "czesc",
+        "target": "ob_7"
+      },
+      "name": "at shortcut resolved when allowed",
+      "objects": [
+        {
+          "desc": "stary karczmarz",
+          "num": 7,
+          "shortcut": "tank"
+        }
+      ],
+      "odmiana": {},
+      "preferCase": "Dopelniacz",
+      "text": "@tank czesc"
+    },
+    {
+      "allowShortcuts": false,
+      "allowSingleWordFallback": true,
+      "expected": {
+        "content": "czesc",
+        "target": "@tank"
+      },
+      "name": "at shortcut ignored when disallowed falls to layer C",
+      "objects": [
+        {
+          "desc": "stary karczmarz",
+          "num": 7,
+          "shortcut": "tank"
+        }
+      ],
+      "odmiana": {},
+      "preferCase": "Dopelniacz",
+      "text": "@tank czesc"
+    },
+    {
+      "allowShortcuts": false,
+      "allowSingleWordFallback": true,
+      "expected": {
+        "content": "czesc",
+        "target": "bystrookiego mezczyzny"
+      },
+      "name": "tie between two objects with same k deterministic",
+      "objects": [
+        {
+          "desc": "stary bystrooki mezczyzna",
+          "num": 50
+        },
+        {
+          "desc": "brodaty bystrooki mezczyzna",
+          "num": 42
+        }
+      ],
+      "odmiana": {},
+      "preferCase": "Dopelniacz",
+      "text": "bystrookiego mezczyzny czesc"
+    },
+    {
+      "allowShortcuts": false,
+      "allowSingleWordFallback": true,
+      "expected": {
+        "content": "czesc dodatkowe",
+        "target": "brodatego bystrookiego mezczyzny"
+      },
+      "name": "cached pool prefers longer phrase over prefix",
+      "objects": [
+        {
+          "desc": "brodaty bystrooki mezczyzna",
+          "num": 42
+        }
+      ],
+      "odmiana": {
+        "brodaty bystrooki mezczyzna": {
+          "cases": {
+            "Biernik": "brodatego bystrookiego mezczyzne",
+            "Celownik": "brodatemu bystrookiemu mezczyznie",
+            "Dopelniacz": "brodatego bystrookiego mezczyzny",
+            "Mianownik": "brodaty bystrooki mezczyzna",
+            "Miejscownik": "brodatym bystrookim mezczyznie",
+            "Narzednik": "brodatym bystrookim mezczyzna"
+          },
+          "keywords": [
+            "wlasciciel",
+            "czlowiek",
+            "karczmarz",
+            "mezczyzna"
+          ]
+        }
+      },
+      "preferCase": "Dopelniacz",
+      "text": "brodatego bystrookiego mezczyzny czesc dodatkowe"
+    }
+  ]
+}

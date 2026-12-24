@@ -14,12 +14,12 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import fetch_library  # noqa: E402
 import run_lua_tests  # noqa: E402
 
-EXPECTED_COMMIT = "6b4116b8b8728d6f5c7ddc34948844f6403f209f"
-EXPECTED_TARBALL_SHA = "6f84162b4450acbe5075364aa5166d54a0b3180ce3f7787faa2f0d0015f8e42a"
+EXPECTED_COMMIT = "43d8e1ca8f8389f79d0568fc621c944ba6946368"
+EXPECTED_TARBALL_SHA = "095f5ae3b4d0fda2b99ccd9bc08059f98bce5640887b639333da96a8adf4de97"
 LUA_TARBALL_SHA = "2640fc56a795f29d28ef15e13c34a47e223960b0240e8cb0a82d9b0738695333"
 
 
-def make_tarball(version="1.2.0", traversal=False):
+def make_tarball(version="1.3.0", traversal=False):
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w:gz") as tf:
         root_name = "arksylab-js-%s" % version
@@ -43,7 +43,7 @@ class LibraryPinTests(unittest.TestCase):
     def test_pin_file_has_expected_values(self):
         pin = fetch_library.load_pin(str(ROOT))
         self.assertEqual(pin.get("repository"), "Isithunzi000/arksylab-js")
-        self.assertEqual(pin.get("tag"), "v1.2.0")
+        self.assertEqual(pin.get("tag"), "v1.3.0")
         self.assertEqual(pin.get("commitSha"), EXPECTED_COMMIT)
         self.assertEqual(pin.get("tarballSha256"), EXPECTED_TARBALL_SHA)
         self.assertEqual(len(pin.get("tagObjectSha") or ""), 40)
@@ -53,7 +53,7 @@ class LibraryPinTests(unittest.TestCase):
         import hashlib
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
-            raw = make_tarball(version="1.2.0")
+            raw = make_tarball(version="1.3.0")
             pin = fetch_library.load_pin(str(ROOT))
             pin["tarballSha256"] = hashlib.sha256(raw).hexdigest()
             (Path(tmp) / "LIBRARY-PIN.json").write_text(json.dumps(pin), encoding="utf-8")
@@ -86,12 +86,12 @@ class LibraryPinTests(unittest.TestCase):
     def test_synthetic_good_tarball_extract_and_version_and_traversal_checks(self):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
-            raw = make_tarball(version="1.2.0")
+            raw = make_tarball(version="1.3.0")
             import hashlib
             digest = hashlib.sha256(raw).hexdigest()
             pin = {
-                "tag": "v1.2.0",
-                "tarballUrl": "https://codeload.github.com/Isithunzi000/arksylab-js/tar.gz/refs/tags/v1.2.0",
+                "tag": "v1.3.0",
+                "tarballUrl": "https://codeload.github.com/Isithunzi000/arksylab-js/tar.gz/refs/tags/v1.3.0",
                 "tarballSha256": digest,
                 "commitSha": EXPECTED_COMMIT,
             }

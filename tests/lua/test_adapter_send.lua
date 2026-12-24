@@ -120,8 +120,8 @@ return {
     h.eq(decodeTail(sent[1], 'ppowiedz wesolo do karczmarza ').dec.text, 'czesc z przyslowkiem')
     h.eq(decodeTail(sent[2], 'ppowiedz do karczmarza ').dec.text, 'bez przyslowka')
     h.eq(decodeTail(sent[3], '" wesolo do karczmarza ').dec.text, 'przez cudzyslow')
-    h.eq(decodeTail(sent[4], 'ppowiedz ').dec.text, 'wesolo proba bez do')
-    h.eq(decodeTail(sent[5], 'ppowiedz ').dec.text, 'spokojnie radosnie do karczmarza zly przyslowek')
+    h.eq(decodeTail(sent[4], 'ppowiedz wesolo ').dec.text, 'proba bez do')
+    h.eq(decodeTail(sent[5], 'ppowiedz spokojnie ').dec.text, 'radosnie do karczmarza zly przyslowek')
     h.eq(decodeTail(sent[6], 'pkrzyknij wesolo ').dec.text, 'proba jeden')
     h.eq(#printed, 0)
     h.eq(handler('as pkrzyknij wesolo'), true)
@@ -189,16 +189,33 @@ return {
     }) do
       h.deepEq(s.decideSend(args, 'open', deps), { kind = 'refuse', message = s.TARGET_REFUSAL_MSG })
     end
-    for _, args in ipairs({ 'ppowiedz wes;olo do karczmarza tresc', 'pkrzyknij wes#olo tresc', '"wes#olo do karczmarza tresc' }) do
-      h.deepEq(s.decideSend(args, 'open', deps), { kind = 'refuse', message = s.NO_CONTENT_MSG })
-      h.deepEq(s.decideSend(args, 'keyed', deps), { kind = 'refuse', message = s.NO_CONTENT_MSG })
+    local sepPlain = {
+      { 'ppowiedz wes;olo do karczmarza tresc', 'wes;olo do karczmarza tresc' },
+      { 'pkrzyknij wes#olo tresc', 'wes#olo tresc' },
+      { '"wes#olo do karczmarza tresc', 'wes#olo do karczmarza tresc' },
+    }
+    for _, row in ipairs(sepPlain) do
+      local dOpen = s.decideSend(row[1], 'open', deps)
+      h.eq(dOpen.kind, 'game', row[1])
+      h.eq(dOpen.adverb, nil)
+      h.eq(dOpen.recipient, nil)
+      h.eq(dOpen.text, row[2])
+    end
+    h.eq(keyCalls(), 0, 'open mode never fetches key')
+    for _, row in ipairs(sepPlain) do
+      local dKey = s.decideSend(row[1], 'keyed', deps)
+      h.eq(dKey.kind, 'game', row[1] .. ' keyed')
+      h.eq(dKey.adverb, nil)
+      h.eq(dKey.recipient, nil)
+      h.eq(dKey.text, row[2])
     end
     for _, c in ipairs({ 'as szepnij karcz;krzyknij tresc', 'as ppowiedz wes;olo do karczmarza tresc' }) do
       h.eq(s.createAsAshHandler(deps)(c), true)
     end
-    h.eq(#sent, 0)
-    h.eq(keyCalls(), 0)
-    assert(#printed >= 2)
+    h.eq(#sent, 1, 'only valid carrier adverb-less speech is sent; separator recipient refused')
+    h.eq(keyCalls(), 3, 'only the 3 explicit keyed probes fetched key')
+    h.eq(#printed, 1)
+    h.eq(printed[1], s.TARGET_REFUSAL_MSG)
   end },
 
   { name = "bare as/ash, empty and whitespace args give ASCII NO_CONTENT_MSG", fn = function()
@@ -228,15 +245,18 @@ return {
       h.eq(decodeTail(d.command, row[2]).dec.text, 'tresc')
     end
     for _, row in ipairs({
-      { 'ppowiedz DO karczmarza tresc', 'ppowiedz do karczmarza ', nil, 'do karczmarza' },
-      { 'ppowiedz Wesolo DO karczmarza tresc', 'ppowiedz Wesolo do karczmarza ', 'Wesolo', 'do karczmarza' },
-      { '" Wesolo Do karczmarza tresc', '" Wesolo do karczmarza ', 'Wesolo', 'do karczmarza' },
+      { 'ppowiedz DO karczmarza tresc', 'ppowiedz do karczmarza ', nil, 'do karczmarza', 'tresc' },
+      { 'ppowiedz wesolo DO karczmarza tresc', 'ppowiedz wesolo do karczmarza ', 'wesolo', 'do karczmarza', 'tresc' },
+      { '" wesolo Do karczmarza tresc', '" wesolo do karczmarza ', 'wesolo', 'do karczmarza', 'tresc' },
+      { 'ppowiedz Wesolo DO karczmarza tresc', 'ppowiedz ', nil, nil, 'Wesolo DO karczmarza tresc' },
+      { '" Wesolo Do karczmarza tresc', '" ', nil, nil, 'Wesolo Do karczmarza tresc' },
     }) do
       local d = s.decideSend(row[1], 'open', deps)
       h.eq(d.kind, 'game', row[1])
-      h.eq(d.adverb, row[3])
-      h.eq(d.recipient, row[4])
-      h.eq(decodeTail(d.command, row[2]).dec.text, 'tresc')
+      h.eq(d.adverb, row[3], row[1])
+      h.eq(d.recipient, row[4], row[1])
+      h.eq(d.text, row[5], row[1])
+      h.eq(decodeTail(d.command, row[2]).dec.text, row[5])
     end
   end },
 
@@ -277,7 +297,7 @@ return {
     h.eq(d.adverb, 'wesolo')
     h.eq(d.recipient, 'do wielkouchego cichego elfa')
     local spaced = s.decideSend('szepnij Wielkouchemu  cichemu Elfowi   halo swiat', 'open', deps)
-    h.eq(spaced.recipient, 'Wielkouchemu  cichemu Elfowi')
+    h.eq(spaced.recipient, 'Wielkouchemu cichemu Elfowi')
     h.eq(spaced.text, 'halo swiat')
     local twoStar = s.decideSend('szepnij staremu karczmarzowi halo', 'open', deps)
     h.eq(twoStar.recipient, 'staremu karczmarzowi')

@@ -8,7 +8,7 @@ return {
     local gd = require("arksylab.gen_data")
     local raw = h.readJson(h.testRoot() .. "/tests/vectors/dialects.json")
     h.eq(gd.paddingValue, 63)
-    h.eq(gd.libraryVersion, "1.2.0")
+    h.eq(gd.libraryVersion, "1.3.0")
     for id = 0, 7 do
       local found = nil
       for _, d in ipairs(gd.dialects) do if d.id == id then found = d end end
