@@ -82,6 +82,13 @@ local function finishProbe(text)
   end)
 end
 
+local progressPath = resultPath .. ".progress"
+local function mark(msg)
+  local f = io.open(progressPath, "ab")
+  if f then f:write(msg .. "\n"); f:close() end
+end
+mark("script loaded")
+
 registerAnonymousEventHandler("sysLuaError", function(...)
   local parts = {}
   for _, v in ipairs({ ... }) do parts[#parts + 1] = tostring(v) end
@@ -92,7 +99,9 @@ local started = false
 registerAnonymousEventHandler("sysLoadEvent", function()
   if started then return end
   started = true
+  mark("sysLoadEvent")
   tempTimer(0.3, function()
+    mark("timer03 before installPackage")
     local home = getMudletHomeDir()
     local cache = home .. "/arkadia_mudlet_arksylab_update_cache.lua"
     local cf = io.open(cache, "wb")
@@ -107,7 +116,9 @@ registerAnonymousEventHandler("sysLoadEvent", function()
       return
     end
 
+    mark("after installPackage")
     tempTimer(1.5, function()
+      mark("timer15 enter")
       local okRun, errRun = xpcall(function()
         if type(rawget(_G, "arksylab")) ~= "table" or arksylab.app == nil or not arksylab.app.isStarted() then
           error("arksylab app not started after package install")
@@ -115,7 +126,9 @@ registerAnonymousEventHandler("sysLoadEvent", function()
         local app = arksylab.app
         local baseDir = home .. "/arkadia_mudlet_arksylab/native"
         local nl = require("arksylab.native_loader")
+        mark("before native_loader")
         local m, lerr = nl.load({ baseDir = baseDir })
+        mark("after native_loader " .. tostring(m ~= nil))
         if not m then
           error("native_loader failed from installed package: " .. tostring(lerr))
         end
@@ -138,7 +151,9 @@ registerAnonymousEventHandler("sysLoadEvent", function()
           if savedEcho then savedEcho(t) end
         end)
         local c0 = os.clock()
+        mark("before haslo")
         app.handleCommandInput("/arksylab haslo ProbeNative-101")
+        mark("after haslo")
         local elapsedMs = (os.clock() - c0) * 1000
         rawset(_G, "echo", savedEcho)
 
@@ -158,6 +173,7 @@ registerAnonymousEventHandler("sysLoadEvent", function()
           error("unexpected pending deriving message on synchronous native path")
         end
 
+        mark("before decideSend")
         local sendMod = require("arksylab.adapter.send")
         local rngBytes = m.random_bytes(32)
         if type(rngBytes) ~= "string" or #rngBytes ~= 32 then
@@ -185,6 +201,7 @@ registerAnonymousEventHandler("sysLoadEvent", function()
           error("help missing /arksylab aktualizuj")
         end
 
+        mark("all checks passed")
         finishProbe(string.format("PROBE_OK native=1 key=1 help=1 cpuMs=%.1f", elapsedMs))
       end, debug.traceback)
       if not okRun then
@@ -347,6 +364,19 @@ def main() -> int:
         return 0
     except Exception as exc:
         print("[bundle-probe] ERROR:", exc, file=sys.stderr, flush=True)
+        prog_file = result_file + ".progress"
+        if os.path.isfile(prog_file):
+            print("[bundle-probe] progress:\n" + Path(prog_file).read_text("utf-8", errors="replace"), file=sys.stderr, flush=True)
+        if sys.platform == "darwin":
+            try:
+                ldbg = subprocess.run(
+                    ["lldb", "-b", "-o", "run", "-o", "bt", "-o", "quit", "--", mudlet_bin, "--offline", "--profile=" + PROFILE_NAME],
+                    cwd=work, env=env, capture_output=True, text=True, timeout=45,
+                )
+                ltxt = (ldbg.stdout or "") + "\n" + (ldbg.stderr or "")
+                print("[bundle-probe] lldb diagnostic tail:\n" + "\n".join(ltxt.splitlines()[-140:]), file=sys.stderr, flush=True)
+            except Exception as llex:
+                print("[bundle-probe] lldb diagnostic failed: " + str(llex), file=sys.stderr, flush=True)
         if os.path.isfile(mudlet_log):
             tail = Path(mudlet_log).read_text("utf-8", errors="replace").splitlines()[-40:]
             print("[bundle-probe] mudlet.out tail:", "\n".join(tail), file=sys.stderr, flush=True)
