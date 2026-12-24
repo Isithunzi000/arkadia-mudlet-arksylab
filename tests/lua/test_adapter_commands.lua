@@ -265,4 +265,33 @@ return {
     ctrl2.destroy()
     state.dispose()
   end },
+  { name = "command handlers print saveFailed and never success text when store:set fails", fn = function()
+    local s = makeEnv()
+    local hFn = cmdA.createArkSylabCommandHandler(s.deps)
+    local savePl = m.translate('error.saveFailed', {}, 'pl')
+    local saveEn = m.translate('error.saveFailed', {}, 'en')
+    local function lastIsSaveFailed()
+      local last = s.printed[#s.printed]
+      return last == savePl or last == saveEn
+    end
+    s.store.set = function() return false end
+
+    hFn('/arksylab kolory otwarte #123456')
+    assert(lastIsSaveFailed(), 'color save failure must print saveFailed, got: ' .. tostring(s.printed[#s.printed]))
+    h.eq(s.colorsChangedCount(), 0)
+
+    hFn('/arksylab kolory reset')
+    assert(lastIsSaveFailed(), 'reset save failure must print saveFailed')
+    h.eq(s.colorsChangedCount(), 0)
+
+    hFn('/arksylab dialekt elf')
+    assert(lastIsSaveFailed(), 'dialect save failure must print saveFailed')
+    h.eq(s.rawState.getDialectMode(), 'auto')
+
+    local echoArg = s.rawState.getEcho() and 'off' or 'on'
+    hFn('/arksylab echo ' .. echoArg)
+    assert(lastIsSaveFailed(), 'echo save failure must print saveFailed')
+    h.eq(s.rawState.getEcho() and 'on' or 'off', echoArg == 'off' and 'on' or 'off')
+    s.rawState.dispose()
+  end },
 }

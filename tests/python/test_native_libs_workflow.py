@@ -36,10 +36,10 @@ class NativeLibsWorkflowTests(unittest.TestCase):
         entries = probe["strategy"]["matrix"]["include"]
         self.assertEqual(len(entries), 4)
         expected = {
-            "Mudlet-5.0.1-linux-x64.AppImage.tar": "fb0d5a0aca3f0f09ed0279598dbc5832122ae7c6a9c17b898a4b3be28288e667",
-            "Mudlet-5.0.1-windows-64-installer.exe": "0a34dd9fd1254c143623e67d7fec6182c279ac867b4e8269d7eeaa351b34f2e3",
-            "Mudlet-5.0.1-arm64.dmg": "1727fa51fe0ca388d95930bdf88be34e2d9314c148f1ee2d78331e6a4812bfd0",
-            "Mudlet-5.0.1-x86_64.dmg": "be527a250a9fba3cac35d3e141800e2f05df11d53b524df86625e10ff6efa3e3",
+            "Mudlet-5.1.2-linux-x64.AppImage.tar": "ea90b0fdd9b8cf4c293c0e78751e0f632a71dc041032b28ca4f0792ab45408bd",
+            "Mudlet-5.1.2-windows-64-installer.exe": "d52acbf7a80116ba874910b1c4ea0280ee6af70f80b33ecad19d83f454007a7a",
+            "Mudlet-5.1.2-arm64.dmg": "b1ae28d4539c4a6b5a281196c92765e7eeb4cc9544a3e8914808087aadec73d7",
+            "Mudlet-5.1.2-x86_64.dmg": "7fefede5fa06320fe78ab9ec1564f00f27bcc71151de672fbc856f018e10786d",
         }
         self.assertEqual({e["archive"] for e in entries}, set(expected))
         for e in entries:

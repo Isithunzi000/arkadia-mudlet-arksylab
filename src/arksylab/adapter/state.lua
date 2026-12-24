@@ -129,9 +129,12 @@ function M.createCharacterState(deps)
   function api.isDerivingKey() return kr:isDeriving() end
 
   function api.setEcho(value)
+    local prev = echoEnabled
     echoEnabled = (value == true)
-    store:set(M.STORAGE_KEYS.echo, echoEnabled)
-    return echoEnabled
+    local ok = store:set(M.STORAGE_KEYS.echo, echoEnabled)
+    local saved = (ok ~= false)
+    if not saved then echoEnabled = prev end
+    return echoEnabled, saved
   end
 
   function api.setPassphrase(value, onDone)
@@ -149,33 +152,55 @@ function M.createCharacterState(deps)
   function api.setColor(scope, hex)
     if scope ~= 'open' and scope ~= 'keyed' then return false end
     if not M.isValidHexColor(hex) then return false end
+    local prev = { open = colors.open, keyed = colors.keyed }
     local nextColors = { open = colors.open, keyed = colors.keyed }
     nextColors[scope] = hex:lower()
     colors = nextColors
-    store:set(M.STORAGE_KEYS.colors, { open = colors.open, keyed = colors.keyed })
+    local ok = store:set(M.STORAGE_KEYS.colors, { open = colors.open, keyed = colors.keyed })
+    if ok == false then
+      colors = prev
+      return false, 'save'
+    end
     return true
   end
 
   function api.resetColors()
+    local prev = { open = colors.open, keyed = colors.keyed }
     colors = { open = profile.defaultColors.open, keyed = profile.defaultColors.keyed }
-    store:set(M.STORAGE_KEYS.colors, { open = colors.open, keyed = colors.keyed })
+    local ok = store:set(M.STORAGE_KEYS.colors, { open = colors.open, keyed = colors.keyed })
+    if ok == false then
+      colors = prev
+      return false
+    end
+    return true
   end
 
   function api.setDialectManual(raceCode)
     if type(raceCode) ~= 'string' or profile.raceToDialectKey[raceCode] == nil then return { ok = false } end
+    local prevMode, prevRace = dialectMode, manualRace
     dialectMode = 'manual'
     manualRace = raceCode
-    store:set(M.STORAGE_KEYS.dialect, { mode = 'manual', race = raceCode })
+    local ok = store:set(M.STORAGE_KEYS.dialect, { mode = 'manual', race = raceCode })
+    if ok == false then
+      dialectMode, manualRace = prevMode, prevRace
+      return { ok = false, reason = 'save' }
+    end
     local info = currentDialectInfo()
     info.ok = true
     return info
   end
 
   function api.setDialectModeAuto()
+    local prevMode, prevRace = dialectMode, manualRace
     dialectMode = 'auto'
     manualRace = nil
-    store:set(M.STORAGE_KEYS.dialect, { mode = 'auto' })
-    return currentDialectInfo()
+    local ok = store:set(M.STORAGE_KEYS.dialect, { mode = 'auto' })
+    if ok == false then
+      dialectMode, manualRace = prevMode, prevRace
+    end
+    local info = currentDialectInfo()
+    info.saveFailed = (ok == false)
+    return info
   end
 
   function api.setDialectRace(race)

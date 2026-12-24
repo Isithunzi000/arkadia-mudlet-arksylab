@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline native tests on official Mudlet 5.0.1 against 127.0.0.1 fake server.
+"""Offline native tests on official Mudlet 5.1.2 against 127.0.0.1 fake server.
 
 Run under xvfb-run on Linux:
   ARKSYLAB_MUDLET_BINARY=/path/to/squashfs-root/mudlet xvfb-run -a python3 \
@@ -88,7 +88,7 @@ class NativeMudletTest(unittest.TestCase):
     def setUpClass(cls) -> None:
         global MUDLET_BIN
         if not MUDLET_BIN or not Path(MUDLET_BIN).is_file():
-            raise AssertionError("Set ARKSYLAB_MUDLET_BINARY to official Mudlet 5.0.1 binary")
+            raise AssertionError("Set ARKSYLAB_MUDLET_BINARY to official Mudlet 5.1.2 binary")
         if PKG_PATH.is_file() is False:
             raise AssertionError(f"Missing built package {PKG_PATH}; run build_mpackage.py first")
         if not os.environ.get("DISPLAY"):
@@ -160,8 +160,8 @@ class NativeMudletTest(unittest.TestCase):
         m = re.search(r"mudlet\s+(\d+\.\d+(?:\.\d+)?)", out, re.IGNORECASE)
         version = m.group(1) if m else "unknown"
         print(f"[native] probed Mudlet version: {version}", flush=True)
-        if version != "5.0.1":
-            raise AssertionError(f"Expected official Mudlet 5.0.1, got {version!r} from output {out!r}")
+        if version != "5.1.2":
+            raise AssertionError(f"Expected official Mudlet 5.1.2, got {version!r} from output {out!r}")
 
     @classmethod
     def _runner_script(cls, spec: dict) -> str:
@@ -348,8 +348,8 @@ class NativeMudletTest(unittest.TestCase):
 
     def test_01_boot_package_identity_and_gmcp_char_info(self) -> None:
         for role, spec in PROFILES.items():
-            self.assertEqual(self.query(role, "tostring(getMudletVersion(\"string\"))"), "5.0.1")
-            self.assertEqual(self.query(role, "tostring(require('arksylab.version'))"), "1.0.3")
+            self.assertEqual(self.query(role, "tostring(getMudletVersion(\"string\"))"), "5.1.2")
+            self.assertEqual(self.query(role, "tostring(require('arksylab.version'))"), "1.0.4")
             self.assertEqual(self.query(role, "tostring(arksylab.app.isStarted())"), "true")
             self.assertEqual(self.query(role, "require('arksylab.transport').activeCounts().aliases"), "3")
             self.assertEqual(self.query(role, "require('arksylab.transport').activeCounts().triggers"), "1")
@@ -570,7 +570,7 @@ class NativeMudletTest(unittest.TestCase):
         self.assertEqual(int(self.query("A", "tostring(delCount())")), 0, "no deleteLine used for replacements")
 
     def test_06_keyed_kdf_and_cross_client_roundtrip(self) -> None:
-        # Measure real native loader availability inside this Mudlet 5.0.1 runtime.
+        # Measure real native loader availability inside this Mudlet 5.1.2 runtime.
         native_probe = self.query(
             "A",
             "(function() local m, err = require('arksylab.native_loader').load({ baseDir = getMudletHomeDir() .. '/native_check_missing' }); return m ~= nil and 'native' or 'fallback_b:' .. tostring(err) end)()",
@@ -739,7 +739,7 @@ class NativeMudletTest(unittest.TestCase):
             "local mgr = require('arksylab.kdf').new({ native = m, timers = { set = function(s, f) return tempTimer(s, f) end, "
             "kill = function(id) return killTimer(id) end } }); return 'LOADED:' .. mgr:modeLabel() end)()",
         )
-        print(f"[native] staged .so probe in Mudlet 5.0.1: {res}", flush=True)
+        print(f"[native] staged .so probe in Mudlet 5.1.2: {res}", flush=True)
         # Result is recorded truthfully: native_loader verifies manifest sha256 and scrypt self-test vector.
         assert res.startswith("LOADED:native") or res.startswith("NOT_LOADED:"), res
 

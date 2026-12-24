@@ -61,6 +61,8 @@ local function makeUpEnv(over)
     end,
     installPackage = function(path)
       installed[#installed + 1] = path
+      if over.installThrows then error("install failed") end
+      if over.installReturnsFalse then return false end
       return true
     end,
     tempTimer = function(sec, fn)
@@ -302,5 +304,49 @@ return {
     h.eq(upMod.UPDATE_CMD, "/arksylab aktualizuj")
     h.eq(upMod.UPDATE_THROTTLE_SEC, 28800)
     h.eq(upMod.UPDATE_OWN_XML, "arkadia_mudlet_arksylab.xml")
+  end },
+  { name = "failed installPackage (false or throw) never prints updated success and keeps downloaded package", fn = function()
+    for _, opts in ipairs({ { installReturnsFalse = true }, { installThrows = true } }) do
+      local env = makeUpEnv(opts)
+      h.eq(env.u.check(true), true)
+      env.emitDone(env.downloads[1].path, '{"tag_name":"v1.0.1"}')
+      h.eq(#env.downloads, 2)
+      local pkgDl = env.downloads[2]
+      env.emitDone(pkgDl.path, GOOD_ZIP)
+      env.advance(1)
+      h.eq(#env.installed, 1)
+      local foundFail = false
+      for _, line in ipairs(env.printed) do
+        h.assertAsciiText(line, "install failure output")
+        assert(not line:find("Zaktualizowano", 1, true), "must never report success on failed install")
+        if line:find("nie powiodla", 1, true) then foundFail = true end
+      end
+      assert(foundFail, "expected failure message about failed installation")
+      for _, rpath in ipairs(env.removed) do
+        assert(rpath ~= pkgDl.path, "failed install must not delete downloaded package")
+      end
+      local f = io.open(pkgDl.path, "rb")
+      assert(f ~= nil, "downloaded package must remain on disk after failed install")
+      if f then f:close() end
+      env.cleanup()
+    end
+  end },
+
+  { name = "sysDownloadError for unrelated file during active download does not cancel ArkSylab update", fn = function()
+    local env = makeUpEnv()
+    h.eq(env.u.check(true), true)
+    h.eq(#env.downloads, 1)
+    env.emitError(env.home .. "/other-plugin-meta.json")
+    h.eq(#env.printed, 0, "foreign download error must not print update error")
+    h.eq(env.handlerCount() > 0, true, "foreign download error must not kill our handlers")
+    env.emitDone(env.downloads[1].path, '{"tag_name":"v1.0.1"}')
+    h.eq(#env.downloads, 2, "our meta download must still complete after foreign error")
+    local pkgDl = env.downloads[2]
+    env.emitError(env.home .. "/unrelated-package.mpackage")
+    h.eq(env.handlerCount() > 0, true, "foreign package download error must not kill package handlers")
+    env.emitDone(pkgDl.path, GOOD_ZIP)
+    env.advance(1)
+    h.eq(#env.installed, 1, "our package must install after foreign download error")
+    env.cleanup()
   end },
 }

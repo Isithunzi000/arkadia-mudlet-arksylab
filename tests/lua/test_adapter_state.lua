@@ -189,4 +189,50 @@ return {
     h.eq(st.getEcho(), false)
     st.dispose()
   end },
+  { name = "failed store:set rolls back echo, color, resetColors and dialect setters without reporting success", fn = function()
+    local inner = h.makeMemStore({
+      colors = { open = '#111111', keyed = '#222222' },
+      echo = false,
+      dialect = { mode = 'manual', race = 'gnom' },
+    })
+    local failWrites = false
+    local proxy = {
+      get = function(self, k) return inner:get(k) end,
+      set = function(self, k, v) if failWrites then return false end return inner:set(k, v) end,
+      remove = function(self, k) return inner:remove(k) end,
+      update = function(self, fn) return inner:update(fn) end,
+    }
+    local st = stMod.createCharacterState({ store = proxy })
+    failWrites = true
+    local okC, whyC = st.setColor('open', '#abcdef')
+    h.eq(okC, false)
+    h.eq(whyC, 'save')
+    h.eq(st.getColors().open, '#111111')
+    h.eq(st.resetColors(), false)
+    h.eq(st.getColors().open, '#111111')
+    local eVal, eSaved = st.setEcho(true)
+    h.eq(eVal, false)
+    h.eq(eSaved, false)
+    h.eq(st.getEcho(), false)
+    local dm = st.setDialectManual('elf')
+    h.eq(dm.ok, false)
+    h.eq(dm.reason, 'save')
+    h.eq(st.getDialectMode(), 'manual')
+    h.eq(st.getRace(), 'gnom')
+
+    failWrites = false
+    local okAuto = st.setDialectModeAuto()
+    h.eq(okAuto.saveFailed, false)
+    h.eq(st.getDialectMode(), 'auto')
+    failWrites = false
+    local backManual = st.setDialectManual('elf')
+    h.eq(backManual.ok, true, "manual switch should succeed with working store")
+    h.eq(st.getDialectMode(), 'manual')
+    failWrites = true
+    local failedAuto = st.setDialectModeAuto()
+    h.eq(failedAuto.saveFailed, true)
+    h.eq(st.getDialectMode(), 'manual')
+    h.eq(st.getRace(), 'elf')
+    st.dispose()
+  end },
 }

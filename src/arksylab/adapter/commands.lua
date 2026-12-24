@@ -38,7 +38,7 @@ function M.createCommandState(state, dialectAuto)
   function cs.isDerivingKey() return state.isDerivingKey() end
   function cs.resetPassphrase() state.resetPassphrase() end
   function cs.setColor(scope, hex) return state.setColor(scope, hex) end
-  function cs.resetColors() state.resetColors() end
+  function cs.resetColors() return state.resetColors() end
   function cs.setDialectManual(race)
     local r = state.setDialectManual(race)
     if r and r.ok and dialectAuto and dialectAuto.cancelPending then dialectAuto.cancelPending() end
@@ -115,6 +115,10 @@ function M.runPluginCommand(argsText, deps)
       deps.outputPrint(tr('dialect.set', { dialect = state.getDialectName() }))
       return
     end
+    if r and r.reason == 'save' then
+      deps.outputPrint(tr('error.saveFailed', {}))
+      return
+    end
     local valid = deps.validDialectsText or DEFAULT_VALID_DIALECTS
     deps.outputPrint(tr('error.unknownDialect', { valid = valid }))
     return
@@ -133,18 +137,24 @@ function M.runPluginCommand(argsText, deps)
       return
     end
     if action.action == 'set' then
-      if state.setColor(action.scope, action.hex) then
+      local okC, whyC = state.setColor(action.scope, action.hex)
+      if okC then
         if deps.colorsChanged then deps.colorsChanged() end
         deps.outputPrint(tr('colors.set', { which = action.scope, color = action.hex }))
+      elseif whyC == 'save' then
+        deps.outputPrint(tr('error.saveFailed', {}))
       else
         deps.outputPrint(tr('error.badColorHex', { color = action.hex }))
       end
       return
     end
     if action.action == 'reset' then
-      state.resetColors()
-      if deps.colorsChanged then deps.colorsChanged() end
-      deps.outputPrint(tr('colors.reset'))
+      if state.resetColors() ~= false then
+        if deps.colorsChanged then deps.colorsChanged() end
+        deps.outputPrint(tr('colors.reset'))
+      else
+        deps.outputPrint(tr('error.saveFailed', {}))
+      end
       return
     end
     local validColors = deps.validColorScopesText or DEFAULT_VALID_COLOR_SCOPES
@@ -172,7 +182,13 @@ function M.runPluginCommand(argsText, deps)
       deps.outputPrint(tr('error.unknownEchoArg', { token = action.token }))
       return
     end
-    if action.action == 'set' then state.setEcho(action.enabled) end
+    if action.action == 'set' then
+      local _, savedEcho = state.setEcho(action.enabled)
+      if not savedEcho then
+        deps.outputPrint(tr('error.saveFailed', {}))
+        return
+      end
+    end
     deps.outputPrint(tr('echo.status', { state = state.getEcho() and 'on' or 'off' }))
     return
   end

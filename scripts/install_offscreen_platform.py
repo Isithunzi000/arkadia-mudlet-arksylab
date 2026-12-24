@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Install official Qt 6.11.1 offscreen QPA plugin into a local copy of Mudlet.app.
+"""Install official Qt 6.11.3 offscreen QPA plugin into a local copy of Mudlet.app.
 
 Uses the official Qt online repository qtbase archive (universal x86_64+arm64) with
 pinned byte size and SHA-256. The offscreen platform never converts cursor pixmaps to
-CGImage, avoiding a Qt 6.11.1 cocoa cursor conversion crash on headless CI runners.
+CGImage, avoiding a Qt 6.11.3 cocoa cursor conversion crash on headless CI runners.
 Used ONLY by CI bundle probes; never shipped inside the plugin package.
 """
 from __future__ import annotations
@@ -20,12 +20,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from prepare_official_mudlet import verify_sha256  # noqa: E402
 
 OFFSCREEN_URL = (
-    "https://download.qt.io/online/qtsdkrepository/mac_x64/desktop/qt6_6111/qt6_6111/"
-    "qt.qt6.6111.clang_64/6.11.1-0-202605090526"
+    "https://download.qt.io/online/qtsdkrepository/mac_x64/desktop/qt6_6113/qt6_6113/"
+    "qt.qt6.6113.clang_64/6.11.3-0-202610220312"
     "qtbase-MacOS-MacOS_15-Clang-MacOS-MacOS_15-X86_64-ARM64.7z"
 )
-OFFSCREEN_SHA256 = "a116552ad5b6660562308e8341ce25f3c81b857ca293fb67727a9f1fcfb1fded"
-OFFSCREEN_SIZE = 30964935
+OFFSCREEN_SHA256 = "fb9e4a68f2d217dcea330208a79b087b3f729cc7118ff2ca40be193cf80c7606"
+OFFSCREEN_SIZE = 31040190
 MEMBER_PATH = "plugins/platforms/libqoffscreen.dylib"
 
 

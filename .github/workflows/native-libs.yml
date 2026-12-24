@@ -52,20 +52,20 @@ jobs:
         include:
           - os: ubuntu-latest
             py: python3
-            archive: Mudlet-5.0.1-linux-x64.AppImage.tar
-            sha256: fb0d5a0aca3f0f09ed0279598dbc5832122ae7c6a9c17b898a4b3be28288e667
+            archive: Mudlet-5.1.2-linux-x64.AppImage.tar
+            sha256: ea90b0fdd9b8cf4c293c0e78751e0f632a71dc041032b28ca4f0792ab45408bd
           - os: windows-latest
             py: python
-            archive: Mudlet-5.0.1-windows-64-installer.exe
-            sha256: 0a34dd9fd1254c143623e67d7fec6182c279ac867b4e8269d7eeaa351b34f2e3
+            archive: Mudlet-5.1.2-windows-64-installer.exe
+            sha256: d52acbf7a80116ba874910b1c4ea0280ee6af70f80b33ecad19d83f454007a7a
           - os: macos-latest
             py: python3
-            archive: Mudlet-5.0.1-arm64.dmg
-            sha256: 1727fa51fe0ca388d95930bdf88be34e2d9314c148f1ee2d78331e6a4812bfd0
+            archive: Mudlet-5.1.2-arm64.dmg
+            sha256: b1ae28d4539c4a6b5a281196c92765e7eeb4cc9544a3e8914808087aadec73d7
           - os: macos-15-intel
             py: python3
-            archive: Mudlet-5.0.1-x86_64.dmg
-            sha256: be527a250a9fba3cac35d3e141800e2f05df11d53b524df86625e10ff6efa3e3
+            archive: Mudlet-5.1.2-x86_64.dmg
+            sha256: 7fefede5fa06320fe78ab9ec1564f00f27bcc71151de672fbc856f018e10786d
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -119,13 +119,13 @@ jobs:
           ${{ matrix.py }} scripts/build_mpackage.py --check
           ${{ matrix.py }} scripts/build_mpackage.py --inspect dist/arkadia_mudlet_arksylab.mpackage
 
-      - name: Download official Mudlet 5.0.1 archive
+      - name: Download official Mudlet 5.1.2 archive
         shell: bash
         env:
           ARCHIVE: ${{ matrix.archive }}
         run: |
           set -euo pipefail
-          base="https://github.com/Mudlet/Mudlet/releases/download/Mudlet-5.0.1"
+          base="https://github.com/Mudlet/Mudlet/releases/download/Mudlet-5.1.2"
           curl -fL --retry 3 --max-time 300 -o "$ARCHIVE" "$base/$ARCHIVE"
 
       - name: Verify sha256, extract official Mudlet and run offline native bundle probe on Linux
@@ -147,7 +147,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          url="https://download.qt.io/online/qtsdkrepository/mac_x64/desktop/qt6_6111/qt6_6111/qt.qt6.6111.clang_64/6.11.1-0-202605090526qtbase-MacOS-MacOS_15-Clang-MacOS-MacOS_15-X86_64-ARM64.7z"
+          url="https://download.qt.io/online/qtsdkrepository/mac_x64/desktop/qt6_6113/qt6_6113/qt.qt6.6113.clang_64/6.11.3-0-202610220312qtbase-MacOS-MacOS_15-Clang-MacOS-MacOS_15-X86_64-ARM64.7z"
           curl -fL --retry 3 --max-time 180 -o build/qtbase-mac.7z "$url"
 
       - name: Verify sha256, extract official Mudlet and run offline native bundle probe on Windows or macOS

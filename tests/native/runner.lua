@@ -1,4 +1,4 @@
--- Profile-level native test runner for official Mudlet 5.0.1 (pure ASCII).
+-- Profile-level native test runner for official Mudlet 5.1.2 (pure ASCII).
 -- Runs inside the profile, installs the .mpackage once via installPackage,
 -- pre-seeds the updater throttle cache so the plugin never contacts the network,
 -- logs sysLuaError and deleteLine, and executes file-delivered test chunks.
@@ -122,7 +122,7 @@ end
 local function seedUpdaterCache()
   local home = getMudletHomeDir()
   local cachePath = home .. "/arkadia_mudlet_arksylab_update_cache.lua"
-  local body = string.format('return { ["lastCheck"] = %d, ["knownLatest"] = "1.0.3" }\n', os.time())
+  local body = string.format('return { ["lastCheck"] = %d, ["knownLatest"] = "1.0.4" }\n', os.time())
   writeAtomic(cachePath, body)
 end
 

@@ -55,7 +55,7 @@ return {
     package.loaded["arksylab.build"] = nil
     local v = require("arksylab.version")
     local b = require("arksylab.build")
-    h.eq(v, "1.0.3")
+    h.eq(v, "1.0.4")
     assert(type(b) == "string" and #b == 10, "build stamp DD-MM-YYYY")
   end },
 

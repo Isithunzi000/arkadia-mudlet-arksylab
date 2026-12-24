@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract official Mudlet 5.0.1 release archive after SHA-256 verification.
+"""Extract official Mudlet 5.1.2 release archive after SHA-256 verification.
 
 Supported archives:
   - Linux .tar containing Mudlet.AppImage -> --appimage-extract -> squashfs-root/mudlet

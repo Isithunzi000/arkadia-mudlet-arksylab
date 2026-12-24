@@ -199,17 +199,21 @@ function M.new(deps)
     -- Timer scheduled AFTER uninstallPackage so package timer cleanup cannot remove it;
     -- deliberately untracked by destroy() so self-uninstall cannot cancel the pending install.
     timerFn(1, function()
-      pcall(installPkg, donePath)
-      pcall(removeFn, donePath)
-      if type(deps.outputPrint) == 'function' then
-        pcall(deps.outputPrint, 'Zaktualizowano do wersji ' .. tostring(v) .. '. Zrestartuj Mudleta.')
+      local okCall, okInstall = pcall(installPkg, donePath)
+      if okCall and okInstall ~= false then
+        pcall(removeFn, donePath)
+        if type(deps.outputPrint) == 'function' then
+          pcall(deps.outputPrint, 'Zaktualizowano do wersji ' .. tostring(v) .. '. Zrestartuj Mudleta.')
+        end
+      else
+        say('Instalacja aktualizacji nie powiodla sie. Pobrana paczka zostala zachowana - zainstaluj ja recznie lub sprobuj ponownie.')
       end
     end)
   end
 
   onError = function(_, path)
     if destroyed then return end
-    if path and metaPath == nil and pkgPath == nil then return end
+    if path ~= metaPath and path ~= pkgPath then return end
     killHandlers()
     metaPath = nil
     pkgPath = nil

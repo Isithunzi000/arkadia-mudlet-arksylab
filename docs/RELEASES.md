@@ -2,6 +2,15 @@
 
 Notatki poniżej są pobierane automatycznie przez workflow wydania do opisu GitHub Release.
 
+## v1.0.4
+
+Wzmocnienie odporności aktualizatora i zapisu ustawień (bez zmian logiki szyfrowania i komunikacji `GMCP`):
+- aktualizator: komunikat o udanej aktualizacji wypisywany jest wyłącznie po potwierdzonej instalacji nowej paczki — gdy instalacja zwróci błąd lub zgłosi wyjątek, pobrany plik paczki zostaje zachowany na dysku, a gracz dostaje jednoznaczny komunikat o nieudanej instalacji zamiast fałszywego sukcesu;
+- aktualizator: błędy pobierania dotyczące innych plików (z innych źródeł w tym samym profilu Mudleta) nie przerywają już trwającej aktualizacji — reagujemy tylko na błąd pobrania naszych plików metadanych i paczki;
+- ustawienia: nieudany zapis na dysk (`echo`, kolory, wybór dialektu) przywraca poprzedni stan w pamięci i pokazuje komunikat o błędzie zapisu zamiast komunikatu o sukcesie lub fałszywego stanu;
+- opis paczki (`description` w `config.lua`) pozostaje dwujęzyczny i zapisany w UTF-8, bez numeru wersji w README;
+- testy natywne i sondy paczki w CI przypięte do oficjalnych paczek najnowszego Mudleta **5.1.2** (z kontrolą sum SHA-256) zgodnie z Qt **6.11.3** dla platformy offscreen na macOS.
+
 ## v1.0.3
 
 Zmiana wyłącznie metadanych paczki — pola `description` w `config.lua`:

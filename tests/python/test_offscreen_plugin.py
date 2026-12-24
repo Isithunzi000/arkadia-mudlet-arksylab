@@ -12,8 +12,9 @@ import install_offscreen_platform as off  # noqa: E402
 class OffscreenPluginInstallerTests(unittest.TestCase):
     def test_constants_pinned_and_size_matches(self):
         self.assertEqual(len(off.OFFSCREEN_SHA256), 64)
-        self.assertEqual(off.OFFSCREEN_SIZE, 30964935)
-        self.assertIn("6.11.1", off.OFFSCREEN_URL)
+        self.assertEqual(off.OFFSCREEN_SIZE, 31040190)
+        self.assertEqual(off.OFFSCREEN_SHA256, "fb9e4a68f2d217dcea330208a79b087b3f729cc7118ff2ca40be193cf80c7606")
+        self.assertIn("6.11.3", off.OFFSCREEN_URL)
         self.assertIn("qtbase-MacOS", off.OFFSCREEN_URL)
 
     def test_install_extracts_plugin_copies_to_qcocoa_dir_and_signs(self):

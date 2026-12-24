@@ -1,4 +1,4 @@
-name: Native Mudlet 5.0.1 tests
+name: Native Mudlet 5.1.2 tests
 
 on:
   push:
@@ -44,16 +44,16 @@ jobs:
           apt_guard install -y --no-install-recommends xvfb xauth \
             libxkbcommon-x11-0 libxcb-cursor0 libopengl0 libegl1 libgl1
 
-      - name: Download and verify official Mudlet 5.0.1 AppImage
+      - name: Download and verify official Mudlet 5.1.2 AppImage
         shell: bash
         run: |
           set -euo pipefail
-          base="https://github.com/Mudlet/Mudlet/releases/download/Mudlet-5.0.1"
-          curl -fL --retry 3 --max-time 180 -o Mudlet-5.0.1-linux-x64.AppImage.tar \
-            "$base/Mudlet-5.0.1-linux-x64.AppImage.tar"
+          base="https://github.com/Mudlet/Mudlet/releases/download/Mudlet-5.1.2"
+          curl -fL --retry 3 --max-time 180 -o Mudlet-5.1.2-linux-x64.AppImage.tar \
+            "$base/Mudlet-5.1.2-linux-x64.AppImage.tar"
           curl -fL --retry 3 --max-time 60 -o SHA256SUMS.txt "$base/SHA256SUMS.txt"
-          grep 'Mudlet-5.0.1-linux-x64.AppImage.tar$' SHA256SUMS.txt | sha256sum -c -
-          tar -xf Mudlet-5.0.1-linux-x64.AppImage.tar
+          grep 'Mudlet-5.1.2-linux-x64.AppImage.tar$' SHA256SUMS.txt | sha256sum -c -
+          tar -xf Mudlet-5.1.2-linux-x64.AppImage.tar
           chmod +x Mudlet.AppImage
           ./Mudlet.AppImage --appimage-extract
           xvfb-run -a "$PWD/squashfs-root/mudlet" --version
@@ -89,7 +89,7 @@ jobs:
           python3 scripts/build_mpackage.py
           python3 scripts/build_mpackage.py --inspect dist/arkadia_mudlet_arksylab.mpackage
 
-      - name: Run offline native tests on Mudlet 5.0.1 against 127.0.0.1 fake server
+      - name: Run offline native tests on Mudlet 5.1.2 against 127.0.0.1 fake server
         env:
           ARKSYLAB_MUDLET_BINARY: ${{ github.workspace }}/squashfs-root/mudlet
           ARKSYLAB_KEEP_NATIVE_WORK: "1"

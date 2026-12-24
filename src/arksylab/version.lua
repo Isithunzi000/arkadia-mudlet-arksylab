@@ -1,4 +1,4 @@
 -- ArkSylab Mudlet package version - single source of truth.
-local ARKSYLAB_VERSION = "1.0.3"
+local ARKSYLAB_VERSION = "1.0.4"
 
 return ARKSYLAB_VERSION
