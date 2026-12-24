@@ -439,7 +439,7 @@ function M.simulateDownload(path, content)
 end
 
 function M.simulateDownloadError(path)
-  M.fireEvent("sysDownloadError", path or "")
+  M.fireEvent("sysDownloadError", "simulated download error", path or "")
 end
 
 function M.reset(opts)

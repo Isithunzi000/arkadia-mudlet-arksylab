@@ -78,6 +78,7 @@ local function makeUpEnv(over)
     jsonDecode = function(str) return require("json_helper").decode(str) end,
     outputPrint = function(text) printed[#printed + 1] = text end,
     mudletOlderThan = over.mudletOlderThan,
+    metaUrl = over.metaUrl,
   }
   local u = upMod.new(deps)
   local env = {
@@ -120,9 +121,9 @@ local function makeUpEnv(over)
     for _, hnd in pairs(handlers) do out[#out + 1] = hnd end
     return out
   end
-  function env.emitError(path)
+  function env.emitError(path, message)
     for _, hnd in ipairs(env.handlerSnapshot()) do
-      if hnd.event == "sysDownloadError" then hnd.fn("sysDownloadError", path) end
+      if hnd.event == "sysDownloadError" then hnd.fn("sysDownloadError", message or "simulated download error", path, "https://example.invalid/file", "404") end
     end
   end
   function env.cleanup()
@@ -348,5 +349,41 @@ return {
     env.advance(1)
     h.eq(#env.installed, 1, "our package must install after foreign download error")
     env.cleanup()
+  end },
+  { name = "sysDownloadError real Mudlet argument order (event, message, path) triggers failure once and cleans handlers", fn = function()
+    local env = makeUpEnv()
+    h.eq(env.u.check(true), true)
+    local metaPath = env.downloads[1].path
+    env.emitError(metaPath, "HTTP 404 not found")
+    h.eq(#env.printed, 1, "own meta download error must print one failure message")
+    h.eq(env.printed[1], "Nie udalo sie sprawdzic aktualizacji - sprobuj pozniej.")
+    h.eq(env.handlerCount(), 0, "own meta download error must kill download handlers")
+    env.emitError(metaPath, "late duplicate error")
+    h.eq(#env.printed, 1, "late error after cleanup must not print again")
+
+    local env2 = makeUpEnv()
+    h.eq(env2.u.check(true), true)
+    env2.emitDone(env2.downloads[1].path, '{"tag_name":"v9.9.9"}')
+    h.eq(#env2.downloads, 2, "newer meta starts package download")
+    local pkgPath = env2.downloads[2].path
+    env2.emitError(pkgPath, "connection reset")
+    h.eq(#env2.printed, 1, "own package download error must print failure message")
+    h.eq(env2.printed[1], "Nie udalo sie sprawdzic aktualizacji - sprobuj pozniej.")
+    h.eq(env2.handlerCount(), 0, "own package download error must kill download handlers")
+    env.cleanup()
+    env2.cleanup()
+  end },
+
+  { name = "updater metaUrl override used when provided and default GitHub URL used otherwise", fn = function()
+    local envDef = makeUpEnv()
+    h.eq(envDef.u.check(true), true)
+    h.eq(envDef.downloads[1].url, upMod.UPDATE_API_URL)
+    envDef.cleanup()
+
+    local custom = "http://127.0.0.1:12345/custom-latest.json"
+    local envCustom = makeUpEnv({ metaUrl = custom })
+    h.eq(envCustom.u.check(true), true)
+    h.eq(envCustom.downloads[1].url, custom)
+    envCustom.cleanup()
   end },
 }

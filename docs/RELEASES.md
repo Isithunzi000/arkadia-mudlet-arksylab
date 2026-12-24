@@ -2,6 +2,13 @@
 
 Notatki poniżej są pobierane automatycznie przez workflow wydania do opisu GitHub Release.
 
+## v1.0.5
+
+Naprawa obsługi błędu pobierania w aktualizatorze wykrytego w przeglądzie kodu przed publikacją w katalogu paczek (bez zmian szyfrowania i komunikacji `GMCP`):
+- aktualizator: handler zdarzenia `sysDownloadError` odczytuje teraz ścieżkę pliku z właściwego argumentu — Mudlet przekazuje do tego zdarzenia `(nazwaZdarzenia, komunikatBłędu, ścieżkaPliku, url, odpowiedź)`, a poprzednia wersja oczekiwała ścieżki na pozycji komunikatu błędu, przez co nieudane pobieranie z sieci nie wyświetlało komunikatu o błędzie i zostawiało aktywne handlery;
+- testy jednostkowe `sysDownloadError` wywołują handlery zgodnie z rzeczywistą kolejnością argumentów Mudleta, a nowy test natywny na prawdziwym Mudlecie **5.1.2** sprawdza pełną ścieżkę pobierania HTTP 404 wyłącznie z lokalnego serwera na `127.0.0.1` (bez połączeń zewnętrznych): błąd obcego pliku jest ignorowany, błąd naszego pliku daje dokładnie jeden komunikat o nieudanej aktualizacji i sprząta handlery;
+- aktualizator pozwala na przekazanie alternatywnego adresu metadanych przez zależność `metaUrl` (wykorzystywane wyłącznie w testach).
+
 ## v1.0.4
 
 Wzmocnienie odporności aktualizatora i zapisu ustawień (bez zmian logiki szyfrowania i komunikacji `GMCP`):

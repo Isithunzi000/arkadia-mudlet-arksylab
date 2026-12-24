@@ -211,7 +211,7 @@ function M.new(deps)
     end)
   end
 
-  onError = function(_, path)
+  onError = function(_, _errMsg, path)
     if destroyed then return end
     if path ~= metaPath and path ~= pkgPath then return end
     killHandlers()
@@ -247,7 +247,7 @@ function M.new(deps)
     metaPath = getHome() .. '/arkadia_mudlet_arksylab_update_meta.json'
     pkgPath = nil
     pendingVersion = nil
-    return startDownload(metaPath, UPDATE_API_URL, onMetaDone)
+    return startDownload(metaPath, deps.metaUrl or UPDATE_API_URL, onMetaDone)
   end
 
   function u.destroy()

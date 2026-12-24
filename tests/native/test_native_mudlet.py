@@ -349,7 +349,7 @@ class NativeMudletTest(unittest.TestCase):
     def test_01_boot_package_identity_and_gmcp_char_info(self) -> None:
         for role, spec in PROFILES.items():
             self.assertEqual(self.query(role, "tostring(getMudletVersion(\"string\"))"), "5.1.2")
-            self.assertEqual(self.query(role, "tostring(require('arksylab.version'))"), "1.0.4")
+            self.assertEqual(self.query(role, "tostring(require('arksylab.version'))"), "1.0.5")
             self.assertEqual(self.query(role, "tostring(arksylab.app.isStarted())"), "true")
             self.assertEqual(self.query(role, "require('arksylab.transport').activeCounts().aliases"), "3")
             self.assertEqual(self.query(role, "require('arksylab.transport').activeCounts().triggers"), "1")
@@ -879,6 +879,90 @@ class NativeMudletTest(unittest.TestCase):
         time.sleep(2.0)
         after_r = [r for r in self.server_events("command") if r.get("role") == "A" and r["line"].startswith("powiedz ")]
         self.assertEqual(len(after_r), before_r + 1, f"expected 1 powiedz after restart, got {len(after_r) - before_r}")
+
+
+    def test_11b_updater_download_error_real_mudlet(self) -> None:
+        import http.server
+        import threading
+
+        requests_seen: list[str] = []
+
+        class Slow404Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self) -> None:  # noqa: N802
+                requests_seen.append(self.path)
+                time.sleep(1.0)
+                body = b"not found"
+                self.send_response(404)
+                self.send_header("Content-Type", "text/plain")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *args) -> None:
+                pass
+
+        httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Slow404Handler)
+        port = httpd.server_address[1]
+        thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+        thread.start()
+        try:
+            lua_body = r"""
+local updaterMod = require('arksylab.updater')
+local testHome = getMudletHomeDir()
+local metaPath = testHome .. '/arkadia_mudlet_arksylab_update_meta.json'
+local msgs = {}
+local localUrl = 'http://127.0.0.1:__PORT__/latest.json'
+local u = updaterMod.new({
+  currentVersion = '1.0.5',
+  metaUrl = localUrl,
+  downloadFile = function(path, url)
+    return downloadFile(path, localUrl)
+  end,
+  getHomeDir = function() return testHome end,
+  outputPrint = function(s) msgs[#msgs + 1] = tostring(s) end,
+})
+if u.check(true) ~= true then done(false, 'u.check(true) did not start download') return end
+raiseEvent('sysDownloadError', 'foreign download failed', testHome .. '/other-plugin.json', 'http://127.0.0.1/other.json')
+if #msgs ~= 0 then done(false, 'foreign error produced output: ' .. table.concat(msgs, '|')) return end
+
+local startedAt = os.time()
+local phase = 'waitOwn'
+local function step()
+  if phase == 'waitOwn' then
+    if #msgs >= 1 then
+      if msgs[1] ~= 'Nie udalo sie sprawdzic aktualizacji - sprobuj pozniej.' then
+        done(false, 'unexpected failure text: ' .. tostring(msgs[1]))
+        return
+      end
+      phase = 'verifyClean'
+      tempTimer(0.2, step)
+      return
+    end
+    if os.time() - startedAt > 20 then
+      done(false, 'timeout waiting for real sysDownloadError after local HTTP 404; msgs=' .. tostring(#msgs))
+      return
+    end
+    tempTimer(0.1, step)
+    return
+  end
+  raiseEvent('sysDownloadError', 'late error for our file', metaPath, 'http://127.0.0.1/latest.json')
+  tempTimer(0.4, function()
+    if #msgs ~= 1 then
+      done(false, 'expected exactly 1 failure message after cleanup, got ' .. tostring(#msgs))
+      return
+    end
+    u.destroy()
+    done(true, 'real sysDownloadError handled once, foreign ignored, handlers cleaned')
+  end)
+end
+step()
+""".replace("__PORT__", str(port))
+            out = self._exec_async("A", lua_body, timeout=40)
+            self.assertIn("real sysDownloadError handled once", out)
+            self.assertTrue(any(p.startswith("/latest.json") for p in requests_seen), f"local 127.0.0.1 HTTP server never received the download request: {requests_seen}")
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
 
     def test_12_zero_lua_errors_and_clean_game_traffic(self) -> None:
         for role in ("A", "B"):

@@ -122,7 +122,7 @@ end
 local function seedUpdaterCache()
   local home = getMudletHomeDir()
   local cachePath = home .. "/arkadia_mudlet_arksylab_update_cache.lua"
-  local body = string.format('return { ["lastCheck"] = %d, ["knownLatest"] = "1.0.4" }\n', os.time())
+  local body = string.format('return { ["lastCheck"] = %d, ["knownLatest"] = "1.0.5" }\n', os.time())
   writeAtomic(cachePath, body)
 end
 

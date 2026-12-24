@@ -28,7 +28,7 @@ local function startApp(stub, depsOver)
   local deps = {
     native = native,
     clock = h.makeClock(),
-    version = "1.0.4",
+    version = "1.0.5",
     updaterDeps = {
       downloadFile = function() return true end,
       registerHandler = function(ev, fn) return registerAnonymousEventHandler(ev, fn) end,

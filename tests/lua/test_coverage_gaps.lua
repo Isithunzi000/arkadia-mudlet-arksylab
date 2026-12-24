@@ -55,7 +55,7 @@ return {
     package.loaded["arksylab.build"] = nil
     local v = require("arksylab.version")
     local b = require("arksylab.build")
-    h.eq(v, "1.0.4")
+    h.eq(v, "1.0.5")
     assert(type(b) == "string" and #b == 10, "build stamp DD-MM-YYYY")
   end },
 
@@ -484,15 +484,15 @@ return {
       local u6 = upMod.new(d6)
       -- before any download metaPath/pkgPath nil: call saved onError later via check(true)
       assert(u6.check(true) == true)
-      capturedOnError("sysDownloadError", metaPath) -- 213-217 (manual -> failGeneric)
+      capturedOnError("sysDownloadError", "network error", metaPath) -- 213-217 (manual -> failGeneric)
 
       -- line 212 early return on live updater when metaPath and pkgPath are already nil
-      capturedOnError("sysDownloadError", metaPath) -- metaPath nil after previous onError -> returns at 212
+      capturedOnError("sysDownloadError", "network error", metaPath) -- metaPath nil after previous onError -> returns at 212
 
       assert(u6.check(true) == true)
       local savedErrFn = capturedOnError
       u6.destroy()
-      savedErrFn("sysDownloadError", metaPath) -- line 211 destroyed early return
+      savedErrFn("sysDownloadError", "network error", metaPath) -- line 211 destroyed early return
 
       -- getHome fallback to global getMudletHomeDir (line 69): omit getHomeDir, set stub home
       stub.setHome(home)
