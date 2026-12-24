@@ -152,15 +152,21 @@ registerAnonymousEventHandler("sysLoadEvent", function()
         end
 
         local sendMod = require("arksylab.adapter.send")
+        local rngBytes = m.random_bytes(32)
+        if type(rngBytes) ~= "string" or #rngBytes ~= 32 then
+          error("native random_bytes(32) failed on this platform")
+        end
         local dec = sendMod.decideSend("powiedz natychmiast", "keyed", {
           profile = require("arksylab.profile.arkadia").arkadiaProfile,
           hasPassphrase = function() return state.hasPassphrase() end,
           isDerivingKey = function() return state.isDerivingKey() end,
           getKey = function() return state.getKey() end,
           getDialectId = function() return state.getDialectId() end,
+          hasCsprng = function() return true end,
+          rng = function(n) return m.random_bytes(n) end,
         })
         if type(dec) ~= "table" or dec.kind ~= "game" then
-          error("keyed decideSend failed immediately after haslo")
+          error("keyed decideSend failed immediately after haslo: " .. tostring(type(dec) == "table" and (dec.message or dec.kind) or dec))
         end
 
         local helpLines = {}
@@ -275,6 +281,15 @@ def main() -> int:
         "QT_LOGGING_RULES": "*.debug=false",
     })
 
+    try:
+        ver = subprocess.run(
+            [mudlet_bin, "--version"],
+            cwd=work, env=env, capture_output=True, text=True, timeout=60,
+        )
+        print(f"[bundle-probe] preflight --version rc={ver.returncode} out={(ver.stdout or '').strip()[:200]} err={(ver.stderr or '').strip()[-400:]}", flush=True)
+    except Exception as exc:
+        print(f"[bundle-probe] preflight --version exception: {exc}", flush=True)
+
     result_file = os.path.join(work, "result.txt")
     mudlet_log = os.path.join(work, "mudlet.out")
     proc = None
@@ -322,6 +337,30 @@ def main() -> int:
         if os.path.isfile(mudlet_log):
             tail = Path(mudlet_log).read_text("utf-8", errors="replace").splitlines()[-40:]
             print("[bundle-probe] mudlet.out tail:", "\n".join(tail), file=sys.stderr, flush=True)
+        if sys.platform == "darwin":
+            try:
+                lg = subprocess.run(
+                    ["log", "show", "--last", "4m", "--style", "compact", "--predicate", 'process == "mudlet"'],
+                    capture_output=True, text=True, timeout=45,
+                )
+                print("[bundle-probe] log show tail:\n" + "\n".join((lg.stdout or "").splitlines()[-80:]), file=sys.stderr, flush=True)
+            except Exception as lex:
+                print("[bundle-probe] log show failed: " + str(lex), file=sys.stderr, flush=True)
+            for rep_root in (
+                os.path.join(home, "Library", "Logs", "DiagnosticReports"),
+                "/Users/runner/Library/Logs/DiagnosticReports",
+            ):
+                if os.path.isdir(rep_root):
+                    ips = sorted(
+                        (os.path.join(rep_root, f) for f in os.listdir(rep_root) if f.endswith(".ips")),
+                        key=lambda p: os.path.getmtime(p), reverse=True,
+                    )[:2]
+                    for ip in ips:
+                        try:
+                            txt = Path(ip).read_text("utf-8", errors="replace")
+                            print("[bundle-probe] crash report " + ip + " head:\n" + txt[:6000], file=sys.stderr, flush=True)
+                        except Exception as rex:
+                            print("[bundle-probe] read crash report failed: " + str(rex), file=sys.stderr, flush=True)
         return 1
     finally:
         if proc is not None:
