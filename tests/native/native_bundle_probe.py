@@ -293,6 +293,9 @@ def main() -> int:
         "QT_LOGGING_RULES": "*.debug=false",
     })
 
+    if sys.platform == "darwin":
+        env["QT_MEDIA_BACKEND"] = os.environ.get("QT_MEDIA_BACKEND", "ffmpeg")
+
     try:
         ver = subprocess.run(
             [mudlet_bin, "--version"],
@@ -312,23 +315,7 @@ def main() -> int:
                 kwargs["start_new_session"] = True
             else:
                 kwargs["creationflags"] = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
-            launch_env = env
-            if sys.platform == "darwin":
-                app_bundle = None
-                for parent in Path(mudlet_bin).parents:
-                    if parent.suffix == ".app":
-                        app_bundle = str(parent)
-                        break
-                if app_bundle is None:
-                    raise RuntimeError("cannot locate .app bundle for " + mudlet_bin)
-                open_bin = "/usr/bin/open" if os.path.isfile("/usr/bin/open") else "open"
-                launch_cmd = [
-                    open_bin, "-W", "-n",
-                    "--stdout", mudlet_log, "--stderr", mudlet_log,
-                    app_bundle, "--args", "--offline", "--profile=" + PROFILE_NAME,
-                ]
-            else:
-                launch_cmd = [mudlet_bin, "--offline", "--profile=" + PROFILE_NAME]
+            launch_cmd = [mudlet_bin, "--offline", "--profile=" + PROFILE_NAME]
             proc = subprocess.Popen(launch_cmd, **kwargs)
         deadline = time.monotonic() + 150
         text = ""
