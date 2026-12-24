@@ -142,13 +142,13 @@ jobs:
           xvfb-run -a -s "-screen 0 1600x1000x24" "$BIN" --version
           xvfb-run -a -s "-screen 0 1600x1000x24" ${PY} tests/native/native_bundle_probe.py --mudlet "$BIN" --mpackage dist/arkadia_mudlet_arksylab.mpackage --work build/probe-work --keep-work
 
-      - name: Build cursor colorspace test shim on macOS
+      - name: Download official Qt archive for offscreen platform plugin on macOS
         if: runner.os == 'macOS'
         shell: bash
         run: |
           set -euo pipefail
-          clang++ -std=c++17 -dynamiclib -arch "$(uname -m)" -mmacosx-version-min=11.0 tests/native/apple_cursor_image_shim.cpp -o build/cursor_shim.dylib -framework CoreGraphics -framework CoreFoundation
-          nm -gU build/cursor_shim.dylib | grep -i "toCGImage"
+          url="https://download.qt.io/online/qtsdkrepository/mac_x64/desktop/qt6_6111/qt6_6111/qt.qt6.6111.clang_64/6.11.1-0-202605090526qtbase-MacOS-MacOS_15-Clang-MacOS-MacOS_15-X86_64-ARM64.7z"
+          curl -fL --retry 3 --max-time 180 -o build/qtbase-mac.7z "$url"
 
       - name: Verify sha256, extract official Mudlet and run offline native bundle probe on Windows or macOS
         if: runner.os != 'Linux'
@@ -161,9 +161,10 @@ jobs:
           set -euo pipefail
           BIN=$(${PY} scripts/prepare_official_mudlet.py --archive "$ARCHIVE" --sha256 "$ARCHIVE_SHA256" --dest build/mudlet-official)
           echo "Mudlet binary: $BIN"
-          SHIM_ARGS=()
-          if [ -f build/cursor_shim.dylib ]; then SHIM_ARGS+=(--shim build/cursor_shim.dylib); fi
-          ${PY} tests/native/native_bundle_probe.py --mudlet "$BIN" --mpackage dist/arkadia_mudlet_arksylab.mpackage --work build/probe-work --keep-work "${SHIM_ARGS[@]}"
+          if [ "$(uname -s)" = "Darwin" ]; then
+            ${PY} scripts/install_offscreen_platform.py --mudlet "$BIN" --archive build/qtbase-mac.7z
+          fi
+          ${PY} tests/native/native_bundle_probe.py --mudlet "$BIN" --mpackage dist/arkadia_mudlet_arksylab.mpackage --work build/probe-work --keep-work
 
       - name: Keep bundle probe logs on failure
         if: failure()

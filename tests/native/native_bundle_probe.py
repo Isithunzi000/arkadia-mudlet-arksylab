@@ -218,27 +218,6 @@ end)
     )
 
 
-def prepare_apple_bundle_shim(mudlet_bin: str, shim_path: str, env_out: dict) -> None:
-    app_bundle = None
-    for parent in Path(mudlet_bin).parents:
-        if parent.suffix == ".app":
-            app_bundle = str(parent)
-            break
-    if app_bundle is None:
-        raise SystemExit("cannot locate .app bundle for " + mudlet_bin)
-    shim_abs = os.path.abspath(shim_path)
-    if not os.path.isfile(shim_abs):
-        raise SystemExit("shim dylib not found: " + shim_abs)
-    proc = subprocess.run(
-        ["codesign", "--force", "--deep", "--sign", "-", app_bundle],
-        capture_output=True, text=True, timeout=120,
-    )
-    if getattr(proc, "returncode", 0) != 0:
-        raise SystemExit("codesign failed: " + (proc.stderr or proc.stdout or ""))
-    env_out["DYLD_INSERT_LIBRARIES"] = shim_abs
-    env_out["DYLD_FORCE_FLAT_NAMESPACE"] = "1"
-
-
 def find_binary(mudlet_arg: str) -> str:
     p = Path(mudlet_arg)
     if p.is_file():
@@ -276,7 +255,6 @@ def main() -> int:
     ap.add_argument("--mpackage", required=True)
     ap.add_argument("--work", default=None)
     ap.add_argument("--keep-work", action="store_true")
-    ap.add_argument("--shim", default=None)
     args = ap.parse_args()
 
     mudlet_bin = find_binary(args.mudlet)
@@ -349,8 +327,7 @@ def main() -> int:
 
     if sys.platform == "darwin":
         env["QT_MEDIA_BACKEND"] = os.environ.get("QT_MEDIA_BACKEND", "ffmpeg")
-        if args.shim:
-            prepare_apple_bundle_shim(mudlet_bin, args.shim, env)
+        env["QT_QPA_PLATFORM"] = os.environ.get("ARKSYLAB_QT_PLATFORM", "offscreen")
 
     try:
         ver = subprocess.run(
@@ -406,25 +383,6 @@ def main() -> int:
         prog_file = result_file + ".progress"
         if os.path.isfile(prog_file):
             print("[bundle-probe] progress:\n" + Path(prog_file).read_text("utf-8", errors="replace"), file=sys.stderr, flush=True)
-        if sys.platform == "darwin":
-            try:
-                lenv = dict(env)
-                lenv["QT_LOGGING_RULES"] = "*.debug=true"
-                ldbg = subprocess.run(
-                    [
-                        "lldb", "-b",
-                        "-o", "settings set target.input-path /dev/null",
-                        "-o", "run",
-                        "-k", "bt 60",
-                        "-k", "quit",
-                        "--", mudlet_bin, "--offline", "--profile=" + PROFILE_NAME,
-                    ],
-                    cwd=work, env=lenv, capture_output=True, text=True, timeout=60,
-                )
-                ltxt = (ldbg.stdout or "") + "\n" + (ldbg.stderr or "")
-                print("[bundle-probe] lldb diagnostic tail:\n" + "\n".join(ltxt.splitlines()[-140:]), file=sys.stderr, flush=True)
-            except Exception as llex:
-                print("[bundle-probe] lldb diagnostic failed: " + str(llex), file=sys.stderr, flush=True)
         if os.path.isfile(mudlet_log):
             tail = Path(mudlet_log).read_text("utf-8", errors="replace").splitlines()[-40:]
             print("[bundle-probe] mudlet.out tail:", "\n".join(tail), file=sys.stderr, flush=True)
