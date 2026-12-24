@@ -349,7 +349,7 @@ class NativeMudletTest(unittest.TestCase):
     def test_01_boot_package_identity_and_gmcp_char_info(self) -> None:
         for role, spec in PROFILES.items():
             self.assertEqual(self.query(role, "tostring(getMudletVersion(\"string\"))"), "5.0.1")
-            self.assertEqual(self.query(role, "tostring(require('arksylab.version'))"), "1.0.2")
+            self.assertEqual(self.query(role, "tostring(require('arksylab.version'))"), "1.0.3")
             self.assertEqual(self.query(role, "tostring(arksylab.app.isStarted())"), "true")
             self.assertEqual(self.query(role, "require('arksylab.transport').activeCounts().aliases"), "3")
             self.assertEqual(self.query(role, "require('arksylab.transport').activeCounts().triggers"), "1")

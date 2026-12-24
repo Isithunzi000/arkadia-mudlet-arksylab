@@ -32,7 +32,7 @@ class PackageArtifactsTests(unittest.TestCase):
         mb = re.search(r'local ARKSYLAB_BUILD\s+= "(\d{2}-\d{2}-\d{4})"', b)
         self.assertIsNotNone(mv, "version.lua ARKSYLAB_VERSION pattern missing")
         self.assertIsNotNone(mb, "build.lua ARKSYLAB_BUILD pattern missing")
-        self.assertEqual(mv.group(1), "1.0.2", "release version must be 1.0.2")
+        self.assertEqual(mv.group(1), "1.0.3", "release version must be 1.0.3")
 
     def test_build_xml_deterministic_valid_and_complete(self):
         with tempfile.TemporaryDirectory() as t1, tempfile.TemporaryDirectory() as t2:
@@ -49,7 +49,7 @@ class PackageArtifactsTests(unittest.TestCase):
             self.assertEqual(names[-1], "zz_bootstrap", "zz_bootstrap must be last Script block")
             scripts = [s.firstChild.data if s.firstChild else "" for s in dom.getElementsByTagName("script")]
             joined = "\n".join(scripts)
-            self.assertIn('local PLUGIN_VERSION = "1.0.2"', joined)
+            self.assertIn('local PLUGIN_VERSION = "1.0.3"', joined)
             preloads = re.findall(r'package\.preload\["([^"]+)"\]', joined)
             expected = []
             for p in sorted((ROOT / "src" / "arksylab").rglob("*.lua")):
@@ -75,12 +75,35 @@ class PackageArtifactsTests(unittest.TestCase):
                 for info in zf.infolist():
                     self.assertEqual(info.date_time, (1980, 1, 1, 0, 0, 0))
                     self.assertEqual(info.compress_type, zipfile.ZIP_DEFLATED)
-                cfg = zf.read("config.lua").decode("ascii")
+                cfg_raw = zf.read("config.lua")
+                cfg = cfg_raw.decode("utf-8")
             self.assertIn('mpackage = "arkadia_mudlet_arksylab"', cfg)
             self.assertIn('author = "Isithunzi000"', cfg)
-            self.assertIn('version = "1.0.2"', cfg)
+            self.assertIn('version = "1.0.3"', cfg)
             self.assertIn('title = "ArkSylab"', cfg)
-            self.assertIn("Wtyczka do gry Arkadia MUD (arkadia.rpg.pl)", cfg)
+            expected_desc = (
+                "ArkSylab - sylabowy kamufla\u017c mowy do gry Arkadia MUD (arkadia.rpg.pl) dla klienta Mudlet. "
+                "ArkSylab - syllabic speech steganography for Arkadia MUD (arkadia.rpg.pl), Mudlet client."
+            )
+            self.assertIn('description = "' + expected_desc + '"\n', cfg)
+            self.assertIn(b'kamufla\xc5\xbc', cfg_raw)
+            lua_bin = run_lua_tests.find_lua_bin(ROOT)
+            with tempfile.TemporaryDirectory() as tdesc:
+                cfg_file = Path(tdesc, "config.lua")
+                cfg_file.write_bytes(cfg_raw)
+                exp_file = Path(tdesc, "expected.txt")
+                exp_file.write_bytes(expected_desc.encode("utf-8"))
+                chk_lua = Path(tdesc, "check.lua")
+                chk_lua.write_text(
+                    'dofile(arg[1])\n'
+                    'local f = io.open(arg[2], "rb"); local exp = f:read("*a"); f:close()\n'
+                    'assert(description == exp, "config.lua description mismatch in Lua 5.1")\n'
+                    'assert(mpackage == "arkadia_mudlet_arksylab" and version == "1.0.3")\n'
+                    'print("LUA_CONFIG_DESC_OK")\n', encoding="ascii")
+                rlua = subprocess.run([lua_bin, str(chk_lua), str(cfg_file), str(exp_file)],
+                                      capture_output=True, text=True, timeout=30)
+                self.assertEqual(rlua.returncode, 0, rlua.stdout + rlua.stderr)
+                self.assertIn("LUA_CONFIG_DESC_OK", rlua.stdout)
             self.assertIsNone(re.search(r"^created\s*=", cfg, re.MULTILINE))
             chk = run_cmd([sys.executable, "scripts/build_mpackage.py", "--check"])
             self.assertEqual(chk.returncode, 0, chk.stdout + chk.stderr)
@@ -89,7 +112,7 @@ class PackageArtifactsTests(unittest.TestCase):
         proc = run_cmd([sys.executable, "scripts/check_metadata.py"])
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         rel = (ROOT / "docs" / "RELEASES.md").read_text(encoding="utf-8")
-        self.assertIn("\n## v1.0.2\n", "\n" + rel)
+        self.assertIn("\n## v1.0.3\n", "\n" + rel)
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         for section in ["## Instalacja", "## Wysy\u0142ka i odbi\xf3r", "## Komendy `/arksylab`",
                         "## Ostrze\u017cenia", "## Licencja"]:
@@ -97,6 +120,7 @@ class PackageArtifactsTests(unittest.TestCase):
         self.assertNotIn("Status projektu", readme)
         self.assertNotIn("Wersja:", readme)
         self.assertNotIn("1.0.2", readme)
+        self.assertNotIn("1.0.3", readme)
         self.assertIn("/arksylab aktualizuj", readme)
         self.assertTrue(readme.rstrip().split("\n## ")[-1].startswith("Licencja"), "Licencja must be the last section")
         self.assertIn("arkadia.rpg.pl", readme)
@@ -138,10 +162,10 @@ class PackageArtifactsTests(unittest.TestCase):
         self.assertNotIn("packages.mudlet.org", raw)
         self.assertNotIn("arkadia-mpackage", raw)
 
-        for tag, expect_ok in (("v1.0.2", True), ("v1.0.1", False), ("v9.9.9", False), ("1.0.2", False)):
+        for tag, expect_ok in (("v1.0.3", True), ("v1.0.2", False), ("v9.9.9", False), ("1.0.3", False)):
             r = run_cmd(["bash", "-c", guard["run"]], env={"TAG": tag})
             self.assertEqual(r.returncode == 0, expect_ok, "guard for tag %s: %s" % (tag, r.stdout + r.stderr))
-        for tag, expect_ok in (("v1.0.2", True), ("v9.9.9", False)):
+        for tag, expect_ok in (("v1.0.3", True), ("v9.9.9", False)):
             with tempfile.NamedTemporaryFile(delete=False) as tf:
                 out_path = tf.name
             try:

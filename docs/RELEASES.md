@@ -2,6 +2,13 @@
 
 Notatki poniżej są pobierane automatycznie przez workflow wydania do opisu GitHub Release.
 
+## v1.0.3
+
+Zmiana wyłącznie metadanych paczki — pola `description` w `config.lua`:
+- nowy dwujęzyczny opis: `ArkSylab - sylabowy kamuflaż mowy do gry Arkadia MUD (arkadia.rpg.pl) dla klienta Mudlet. ArkSylab - syllabic speech steganography for Arkadia MUD (arkadia.rpg.pl), Mudlet client.`;
+- kod wtyczki oraz obsługa `GMCP` i dialektu automatycznego pozostają identyczne jak w wydaniu 1.0.2;
+- plik `config.lua` jest zapisywany w kodowaniu UTF-8, bez pola `created`, a paczka `.mpackage` ma nadal dokładnie 9 wpisów (pliki podstawowe oraz biblioteki natywne dla systemów Linux, Windows i macOS zgodne z manifestami).
+
 ## v1.0.2
 
 Spójne komunikaty dialektu automatycznego z wtyczkami pozostałych klientów (biblioteka rdzenia `arksylab-js` pozostaje przypięta do `v1.2.0` bez zmian):

@@ -23,8 +23,8 @@ OUT_DIR = os.path.join(ROOT, "dist")
 PACKAGE = "arkadia_mudlet_arksylab"
 TITLE = "ArkSylab"
 DESCRIPTION = (
-    "Wtyczka do gry Arkadia MUD (arkadia.rpg.pl): szyfrowana mowa ArkSylab. "
-    "ArkSylab speech encryption plugin for Arkadia MUD."
+    "ArkSylab - sylabowy kamufla\u017c mowy do gry Arkadia MUD (arkadia.rpg.pl) dla klienta Mudlet. "
+    "ArkSylab - syllabic speech steganography for Arkadia MUD (arkadia.rpg.pl), Mudlet client."
 )
 FIXED_DATE = (1980, 1, 1, 0, 0, 0)
 NATIVE_PLATFORMS = ("linux", "macos", "windows")
@@ -116,7 +116,7 @@ def inspect_zip(path):
                 raise SystemExit("ERROR: missing base entry in zip: " + b)
         if zf.testzip() is not None:
             raise SystemExit("ERROR: zip CRC check failed")
-        cfg = zf.read("config.lua").decode("ascii")
+        cfg = zf.read("config.lua").decode("utf-8")
         if re.search(r"^created\s*=", cfg, re.MULTILINE):
             raise SystemExit("ERROR: config.lua contains created field")
         if ('mpackage = "' + PACKAGE + '"') not in cfg:
@@ -156,7 +156,7 @@ def build_zip(out_dir=None, native_dir=None):
         license_bytes = f.read()
 
     entries = {
-        "config.lua": config_lua(version).encode("ascii"),
+        "config.lua": config_lua(version).encode("utf-8"),
         build_xml.XML_NAME: xml_bytes,
         "LICENSE": license_bytes,
     }

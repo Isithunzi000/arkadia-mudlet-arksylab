@@ -60,7 +60,7 @@ def main(native_dir=None):
                 build_mpackage.inspect_zip(mpkg)
             except SystemExit as exc:
                 fail("mpackage inspect failed: %s" % exc)
-            cfg = zf.read("config.lua").decode("ascii")
+            cfg = zf.read("config.lua").decode("utf-8")
         if not re.search(r'^version = "%s"$' % re.escape(version), cfg, re.MULTILINE):
             fail("config.lua version mismatch")
         if re.search(r"^created\s*=", cfg, re.MULTILINE):
@@ -69,8 +69,14 @@ def main(native_dir=None):
             fail("config.lua mpackage name wrong")
         if 'author = "Isithunzi000"' not in cfg:
             fail("config.lua author wrong")
-        if "Wtyczka do gry Arkadia MUD (arkadia.rpg.pl)" not in cfg:
-            fail("config.lua description missing Arkadia phrase")
+        expected_desc = (
+            "ArkSylab - sylabowy kamufla\u017c mowy do gry Arkadia MUD (arkadia.rpg.pl) dla klienta Mudlet. "
+            "ArkSylab - syllabic speech steganography for Arkadia MUD (arkadia.rpg.pl), Mudlet client."
+        )
+        if 'description = "' + expected_desc + '"\n' not in cfg:
+            fail("config.lua description does not match the agreed ArkSylab text")
+        if "arkadia" not in expected_desc.lower():
+            fail("config.lua description must contain arkadia keyword")
 
     with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as f:
         readme = f.read()
