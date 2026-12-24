@@ -147,7 +147,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          clang -dynamiclib -arch "$(uname -m)" -mmacosx-version-min=11.0             tests/native/apple_cursor_colorspace_shim.c -o build/cursor_shim.dylib -framework CoreGraphics -framework CoreFoundation
+          clang++ -std=c++17 -dynamiclib -arch "$(uname -m)" -mmacosx-version-min=11.0 tests/native/apple_cursor_image_shim.cpp -o build/cursor_shim.dylib -framework CoreGraphics -framework CoreFoundation
+          nm -gU build/cursor_shim.dylib | grep -i "toCGImage"
 
       - name: Verify sha256, extract official Mudlet and run offline native bundle probe on Windows or macOS
         if: runner.os != 'Linux'
