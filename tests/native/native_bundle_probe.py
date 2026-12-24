@@ -312,8 +312,8 @@ def main() -> int:
                 kwargs["start_new_session"] = True
             else:
                 kwargs["creationflags"] = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+            launch_env = env
             if sys.platform == "darwin":
-                env["QT_QPA_PLATFORM"] = os.environ.get("ARKSYLAB_QT_PLATFORM", "offscreen")
                 app_bundle = None
                 for parent in Path(mudlet_bin).parents:
                     if parent.suffix == ".app":
@@ -322,7 +322,11 @@ def main() -> int:
                 if app_bundle is None:
                     raise RuntimeError("cannot locate .app bundle for " + mudlet_bin)
                 open_bin = "/usr/bin/open" if os.path.isfile("/usr/bin/open") else "open"
-                launch_cmd = [open_bin, "-W", "-n", app_bundle, "--args", "--offline", "--profile=" + PROFILE_NAME, "-platform", "offscreen"]
+                launch_cmd = [
+                    open_bin, "-W", "-n",
+                    "--stdout", mudlet_log, "--stderr", mudlet_log,
+                    app_bundle, "--args", "--offline", "--profile=" + PROFILE_NAME,
+                ]
             else:
                 launch_cmd = [mudlet_bin, "--offline", "--profile=" + PROFILE_NAME]
             proc = subprocess.Popen(launch_cmd, **kwargs)
@@ -374,10 +378,13 @@ def main() -> int:
                 "/Library/Logs/DiagnosticReports",
             ):
                 if os.path.isdir(rep_root):
-                    ips = sorted(
-                        (os.path.join(rep_root, f) for f in os.listdir(rep_root) if f.endswith(".ips")),
-                        key=lambda p: os.path.getmtime(p), reverse=True,
-                    )[:2]
+                    now_ts = time.time()
+                    mudlet_ips = [
+                        os.path.join(rep_root, f) for f in os.listdir(rep_root)
+                        if f.endswith(".ips") and f.lower().startswith("mudlet")
+                        and now_ts - os.path.getmtime(os.path.join(rep_root, f)) < 1200
+                    ]
+                    ips = sorted(mudlet_ips, key=lambda p: os.path.getmtime(p), reverse=True)[:2]
                     for ip in ips:
                         try:
                             txt = Path(ip).read_text("utf-8", errors="replace")
